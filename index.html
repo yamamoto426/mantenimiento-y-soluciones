@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mantenimiento y Soluciones | Portal de Servicios</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0F2544" />
+  <style>
+    :root {
+      --navy: #0f2544;
+      --navy-dark: #09172b;
+      --navy-light: #1e3a63;
+      --orange: #ff6600;
+      --orange-hover: #e05800;
+      --orange-soft: #fff1e6;
+      --white: #ffffff;
+      --bg: #f3f5f9;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); line-height: 1.5; }
+
+    header { background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 100%); color: var(--white); padding: 1.25rem 1rem 2.25rem; border-bottom: 5px solid var(--orange); }
+    .top-bar { max-width: 900px; margin: 0 auto 1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+    .role-indicator { font-size: 0.78rem; font-weight: 700; padding: 0.3rem 0.75rem; border-radius: 999px; background: rgba(255, 255, 255, 0.12); color: var(--white); display: inline-flex; align-items: center; gap: 0.4rem; }
+    .role-indicator.is-admin { background: var(--orange); color: var(--white); }
+
+    .btn-auth { background: rgba(255, 255, 255, 0.14); color: var(--white); border: 1px solid rgba(255, 255, 255, 0.3); padding: 0.4rem 0.85rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .btn-auth.logout { background: var(--red); border-color: var(--red); }
+
+    .brand-container { max-width: 900px; margin: 0 auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 0.65rem; }
+    .logo-badge { width: 88px; height: 88px; background: var(--white); border-radius: 50%; border: 4px solid var(--orange); display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25); }
+    .brand-title { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-tagline { background-color: var(--orange); color: var(--white); font-weight: 700; font-size: 0.9rem; padding: 0.3rem 1rem; border-radius: 999px; display: inline-block; box-shadow: 0 3px 10px rgba(255, 102, 0, 0.35); }
+
+    main { max-width: 900px; margin: -1.3rem auto 2rem; padding: 0 1rem; display: flex; flex-direction: column; gap: 1.5rem; }
+    .card { background: var(--white); border-radius: 16px; padding: 1.4rem; box-shadow: 0 4px 16px rgba(15, 37, 68, 0.08); border: 1px solid var(--border); }
+    .section-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 2px solid var(--bg); }
+    .section-title { font-size: 1.15rem; font-weight: 800; color: var(--navy); display: flex; align-items: center; gap: 0.5rem; }
+    .response-badge { background: var(--orange-soft); color: var(--orange-hover); font-size: 0.78rem; font-weight: 700; padding: 0.3rem 0.75rem; border-radius: 999px; }
+    .form-intro { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.15rem; }
+
+    .admin-nav { display: flex; gap: 0.5rem; background: var(--white); padding: 0.5rem; border-radius: 14px; border: 1px solid var(--border); box-shadow: 0 4px 12px rgba(15, 37, 68, 0.06); overflow-x: auto; }
+    .admin-tab { flex: 1; min-width: 135px; padding: 0.65rem 0.9rem; border: none; border-radius: 10px; background: transparent; color: var(--navy); font-weight: 700; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.4rem; }
+    .admin-tab.active { background: var(--navy); color: var(--white); }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-bottom: 1rem; }
+    @media (min-width: 640px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+    .stat-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 0.85rem; text-align: center; }
+    .stat-num { font-size: 1.4rem; font-weight: 800; color: var(--navy); }
+    .stat-label { font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 0.95rem; }
+    @media (min-width: 640px) { .form-grid-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.95rem; } }
+    .form-group { display: flex; flex-direction: column; gap: 0.35rem; }
+    label { font-size: 0.85rem; font-weight: 700; color: var(--navy); }
+    input, textarea, select { width: 100%; padding: 0.72rem 0.85rem; border: 1.5px solid var(--border); border-radius: 10px; font-size: 0.94rem; color: var(--text); background: #fafcff; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--orange); background: var(--white); box-shadow: 0 0 0 3px rgba(255, 102, 0, 0.15); }
+    textarea { resize: vertical; min-height: 90px; }
+
+    .btn-submit { margin-top: 0.35rem; background: var(--orange); color: var(--white); border: none; padding: 0.9rem 1.4rem; border-radius: 12px; font-size: 0.98rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; box-shadow: 0 4px 12px rgba(255, 102, 0, 0.3); }
+    .btn-submit:hover { background: var(--orange-hover); }
+
+    .controls-row { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem; }
+    .filter-bar { display: flex; gap: 0.45rem; overflow-x: auto; padding-bottom: 0.25rem; }
+    .filter-btn { background: var(--bg); color: var(--navy); border: 1px solid var(--border); padding: 0.38rem 0.8rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .filter-btn.active { background: var(--navy); color: var(--white); border-color: var(--navy); }
+
+    .orders-list { display: flex; flex-direction: column; gap: 0.9rem; }
+    .order-item { border: 1.5px solid var(--border); border-radius: 12px; padding: 1rem; background: #fcfdfe; display: flex; flex-direction: column; gap: 0.6rem; }
+    .order-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+    .order-id { font-weight: 800; color: var(--navy); font-size: 0.92rem; }
+    .order-time { font-size: 0.78rem; color: var(--muted); }
+
+    .status-pill { font-size: 0.72rem; font-weight: 800; padding: 0.24rem 0.68rem; border-radius: 999px; text-transform: uppercase; }
+    .status-recibido { background: var(--blue-soft); color: var(--blue); }
+    .status-proceso { background: var(--orange-soft); color: var(--orange-hover); }
+    .status-repuesto { background: var(--amber-soft); color: var(--amber); }
+    .status-resuelto { background: var(--green-soft); color: var(--green); }
+
+    .order-client { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; font-size: 0.88rem; color: var(--navy); font-weight: 700; }
+    .order-phone { color: var(--muted); font-weight: 600; font-size: 0.84rem; }
+    .order-desc { font-size: 0.92rem; color: var(--text); background: var(--white); padding: 0.72rem; border-radius: 8px; border: 1px solid var(--border); }
+    .admin-note-box { background: var(--amber-soft); border-left: 4px solid var(--amber); padding: 0.55rem 0.75rem; border-radius: 6px; font-size: 0.83rem; color: #78350f; }
+
+    .order-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.25rem; padding-top: 0.6rem; border-top: 1px dashed var(--border); }
+    .status-select { width: auto; padding: 0.35rem 0.65rem; font-size: 0.8rem; font-weight: 700; border-radius: 8px; }
+    .btn-group-mini { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .btn-mini { border: none; font-size: 0.78rem; font-weight: 700; padding: 0.4rem 0.75rem; border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.3rem; }
+    .btn-wa { background: #25d366; color: var(--white); }
+    .btn-note { background: var(--navy-light); color: var(--white); }
+    .btn-del { background: var(--red-soft); color: var(--red); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left; }
+    th { background: var(--navy); color: var(--white); padding: 0.7rem 0.85rem; font-weight: 700; white-space: nowrap; }
+    td { padding: 0.7rem 0.85rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+
+    .btn-export { background: var(--navy); color: var(--white); border: none; padding: 0.45rem 0.85rem; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(9, 23, 43, 0.75); display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 1000; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { background: var(--white); border-radius: 18px; max-width: 420px; width: 100%; padding: 1.65rem; text-align: center; border-top: 6px solid var(--orange); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3); }
+    .modal-icon { width: 54px; height: 54px; background: var(--green-soft); color: var(--green); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.9rem; font-size: 1.6rem; font-weight: bold; }
+    .modal-icon.lock { background: var(--orange-soft); color: var(--orange); }
+    .modal-title { font-size: 1.25rem; font-weight: 800; color: var(--navy); margin-bottom: 0.4rem; }
+    .modal-order-tag { display: inline-block; background: var(--navy); color: var(--white); font-weight: 800; padding: 0.28rem 0.85rem; border-radius: 8px; margin: 0.4rem 0 0.8rem; font-size: 0.92rem; }
+    .modal-text { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.15rem; }
+    .btn-wa-large { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; background: #25d366; color: var(--white); text-decoration: none; padding: 0.82rem; border-radius: 12px; font-weight: 800; font-size: 0.95rem; margin-bottom: 0.6rem; border: none; cursor: pointer; }
+    .btn-primary-full { width: 100%; background: var(--orange); color: var(--white); border: none; padding: 0.82rem; border-radius: 12px; font-weight: 800; font-size: 0.95rem; margin-bottom: 0.6rem; cursor: pointer; }
+    .btn-close-modal { width: 100%; background: var(--bg); color: var(--navy); border: 1px solid var(--border); padding: 0.65rem; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    .error-msg { color: var(--red); font-size: 0.82rem; font-weight: 700; margin-top: 0.4rem; display: none; }
+    .hidden { display: none !important; }
+
+    footer { text-align: center; padding: 1.5rem 1rem 2.5rem; color: var(--muted); font-size: 0.84rem; }
+    footer strong { color: var(--navy); }
+    footer a { color: var(--orange-hover); font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="top-bar">
+      <span class="role-indicator" id="roleBadge">👤 Modo Cliente</span>
+      <button type="button" class="btn-auth" id="authToggleBtn">🔐 Acceso Admin</button>
+    </div>
+
+    <div class="brand-container">
+      <div class="logo-badge" aria-label="Logo Mantenimiento y Soluciones">
+        <svg width="54" height="54" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 30L32 13L52 30" stroke="#FF6600" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M18 27V49H46V27" stroke="#0F2544" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="32" cy="36" r="6" stroke="#FF6600" stroke-width="4"/>
+          <path d="M32 26V29M32 43V46M22 36H25M39 36H42" stroke="#0F2544" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h1 class="brand-title">Mantenimiento y Soluciones</h1>
+      <span class="brand-tagline">¡Pronta solución a tus problemas!</span>
+    </div>
+  </header>
+
+  <main>
+    <nav class="admin-nav hidden" id="adminNav" aria-label="Panel de Administración">
+      <button type="button" class="admin-tab active" data-view="servicios">🛠️ Órdenes Activas</button>
+      <button type="button" class="admin-tab" data-view="clientes">👥 Base de Clientes</button>
+      <button type="button" class="admin-tab" data-view="historial">📜 Historial Completo</button>
+    </nav>
+
+    <section class="card" id="formSection" aria-labelledby="form-heading">
+      <div class="section-header">
+        <h2 class="section-title" id="form-heading"><span>🛠️</span> Solicita tu Orden de Servicio</h2>
+        <span class="response-badge">⚡ Respuesta rápida</span>
+      </div>
+      <p class="form-intro">
+        Cuéntanos qué necesitas resolver. Recibimos tu mensaje de inmediato y en poco tiempo te resolvemos o nos contactamos contigo por teléfono o WhatsApp.
+      </p>
+
+      <form id="serviceForm" class="form-grid">
+        <div class="form-grid-row">
+          <div class="form-group">
+            <label for="clientName">Nombre completo *</label>
+            <input type="text" id="clientName" placeholder="Ej. Carlos Martínez" required />
+          </div>
+          <div class="form-group">
+            <label for="clientPhone">Teléfono / WhatsApp *</label>
+            <input type="tel" id="clientPhone" placeholder="Ej. 315 069 3736" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="problemDesc">Descripción del problema *</label>
+          <textarea id="problemDesc" placeholder="Describe brevemente el daño, reparación o artículo que necesitas para tu hogar..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn-submit">
+          <span>Enviar Orden de Servicio</span>
+          <span>➔</span>
+        </button>
+      </form>
+    </section>
+
+    <section class="card" id="ordersSection" aria-labelledby="orders-heading">
+      <div class="section-header">
+        <h2 class="section-title" id="orders-heading"><span>📋</span> Servicios y Solicitudes en Curso</h2>
+        <span class="order-time" id="ordersCount">4 solicitudes</span>
+      </div>
+
+      <div class="stats-grid hidden" id="adminStats">
+        <div class="stat-box"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Total Órdenes</div></div>
+        <div class="stat-box"><div class="stat-num" id="statRecibido" style="color: var(--blue);">0</div><div class="stat-label">Recibidos</div></div>
+        <div class="stat-box"><div class="stat-num" id="statProceso" style="color: var(--orange);">0</div><div class="stat-label">En Proceso</div></div>
+        <div class="stat-box"><div class="stat-num" id="statResuelto" style="color: var(--green);">0</div><div class="stat-label">Resueltos</div></div>
+      </div>
+
+      <div class="filter-bar" role="tablist">
+        <button class="filter-btn active" data-filter="TODOS">Todos</button>
+        <button class="filter-btn" data-filter="RECIBIDO">Recibidos</button>
+        <button class="filter-btn" data-filter="EN PROCESO">En Proceso</button>
+        <button class="filter-btn" data-filter="ESPERANDO REPUESTO">En Repuesto</button>
+        <button class="filter-btn" data-filter="RESUELTO">Resueltos</button>
+      </div>
+
+      <div class="orders-list" id="ordersList"></div>
+    </section>
+
+    <section class="card hidden" id="clientsSection" aria-labelledby="clients-heading">
+      <div class="section-header">
+        <h2 class="section-title" id="clients-heading"><span>👥</span> Base de Datos de Clientes</h2>
+        <span class="order-time" id="clientsCount">0 clientes</span>
+      </div>
+
+      <div class="controls-row">
+        <input type="search" id="clientSearch" placeholder="🔍 Buscar cliente por nombre o teléfono..." />
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>Teléfono / WhatsApp</th>
+              <th>Servicios</th>
+              <th>Última Solicitud</th>
+              <th>Contacto</th>
+            </tr>
+          </thead>
+          <tbody id="clientsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card hidden" id="historySection" aria-labelledby="history-heading">
+      <div class="section-header">
+        <h2 class="section-title" id="history-heading"><span>📜</span> Historial Completo de Servicios</h2>
+        <button type="button" class="btn-export" id="exportCsvBtn">⬇ Exportar CSV</button>
+      </div>
+
+      <div class="controls-row">
+        <input type="search" id="historySearch" placeholder="🔍 Filtrar historial por #Orden, cliente o problema..." />
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Orden</th>
+              <th>Fecha / Hora</th>
+              <th>Cliente</th>
+              <th>Problema y Notas</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><strong>Mantenimiento y Soluciones</strong> • Calle 103 #40a-35, Floridablanca, Santander</p>
+    <p style="margin-top: 0.35rem;">
+      Línea directa y WhatsApp: <a href="https://wa.me/573150693736" target="_blank" rel="noopener">315 0693736</a>
+    </p>
+  </footer>
+
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-icon">✓</div>
+      <h3 class="modal-title">¡Mensaje Recibido!</h3>
+      <div class="modal-order-tag" id="modalOrderNumber">#ORD-1029</div>
+      <p class="modal-text">
+        Hemos registrado tu solicitud. En poco tiempo te resolvemos o nos contactamos contigo al número indicado. También puedes escribirnos directo por WhatsApp:
+      </p>
+      <a href="#" id="modalWaLink" target="_blank" rel="noopener" class="btn-wa-large">
+        <span>💬 Enviar resumen al WhatsApp 315 0693736</span>
+      </a>
+      <button type="button" class="btn-close-modal" id="closeModalBtn">Volver a la página</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="loginModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-icon lock">🔐</div>
+      <h3 class="modal-title">Acceso Administrador</h3>
+      <p class="modal-text">
+        Ingresa el PIN de administrador para gestionar órdenes, ver la base de datos de clientes y revisar el historial.<br/>
+        <small>(PIN por defecto: <strong>1234</strong>)</small>
+      </p>
+      <form id="loginForm">
+        <input type="password" id="adminPinInput" inputmode="numeric" maxlength="8" placeholder="Ingresa PIN (1234)" required style="text-align: center; font-size: 1.15rem; letter-spacing: 0.2em; margin-bottom: 0.75rem;" />
+        <p class="error-msg" id="loginError">PIN incorrecto. Intenta nuevamente.</p>
+        <button type="submit" class="btn-primary-full" style="margin-top: 0.5rem;">Entrar como Admin</button>
+        <button type="button" class="btn-close-modal" id="closeLoginBtn">Cancelar</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    const BUSINESS_PHONE = "573150693736";
+    const ADMIN_PIN = "1234";
+    const STORAGE_KEY = "mys_ordenes_servicio_v3";
+
+    const defaultOrders = [
+      { id: "ORD-1028", name: "Andrea Gómez", phone: "3164829104", desc: "Fuga de agua debajo del lavaplatos en cocina integral, barrio Cañaveral.", status: "EN PROCESO", date: "02/12/2026 11:40 AM", note: "Técnico asignado en camino con empaques y sifón." },
+      { id: "ORD-1027", name: "Luis Fernando Ruiz", phone: "3158294412", desc: "Cambio de cerradura principal y ajuste de puerta metálica en Floridablanca.", status: "ESPERANDO REPUESTO", date: "02/12/2026 10:15 AM", note: "Cerradura de seguridad solicitada al proveedor." },
+      { id: "ORD-1026", name: "Paola Andrea Sierra", phone: "3007412589", desc: "Revisión de cortocircuito en tomacorriente de sala y cambio de breakers.", status: "RECIBIDO", date: "02/12/2026 09:50 AM", note: "" },
+      { id: "ORD-1025", name: "Jorge Enrique Mora", phone: "3185523091", desc: "Instalación de soporte de televisor y repisas flotantes en apartamento.", status: "RESUELTO", date: "01/12/2026 04:20 PM", note: "Trabajo finalizado y probado a satisfacción." }
+    ];
+
+    function loadOrders() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? JSON.parse(saved) : defaultOrders;
+      } catch (err) {
+        return defaultOrders;
+      }
+    }
+
+    function saveOrders(list) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (err) {}
+    }
+
+    let orders = loadOrders();
+    let isAdmin = false;
+    let currentFilter = "TODOS";
+    let currentAdminView = "servicios";
+
+    const roleBadge = document.getElementById("roleBadge");
+    const authToggleBtn = document.getElementById("authToggleBtn");
+    const adminNav = document.getElementById("adminNav");
+    const adminStats = document.getElementById("adminStats");
+    const formSection = document.getElementById("formSection");
+    const ordersSection = document.getElementById("ordersSection");
+    const clientsSection = document.getElementById("clientsSection");
+    const historySection = document.getElementById("historySection");
+    const ordersListEl = document.getElementById("ordersList");
+    const ordersCountEl = document.getElementById("ordersCount");
+    const serviceForm = document.getElementById("serviceForm");
+    const confirmModal = document.getElementById("confirmModal");
+    const modalOrderNumber = document.getElementById("modalOrderNumber");
+    const modalWaLink = document.getElementById("modalWaLink");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const loginModal = document.getElementById("loginModal");
+    const loginForm = document.getElementById("loginForm");
+    const adminPinInput = document.getElementById("adminPinInput");
+    const loginError = document.getElementById("loginError");
+    const closeLoginBtn = document.getElementById("closeLoginBtn");
+
+    function maskPhone(phone) {
+      const clean = phone.replace(/\D/g, "");
+      if (clean.length < 7) return phone;
+      return `${clean.slice(0, 3)} ••• ••${clean.slice(-2)}`;
+    }
+
+    function formatWaNumber(phone) {
+      const clean = phone.replace(/\D/g, "");
+      return clean.startsWith("57") ? clean : `57${clean}`;
+    }
+
+    function getStatusClass(status) {
+      if (status === "RECIBIDO") return "status-recibido";
+      if (status === "EN PROCESO") return "status-proceso";
+      if (status === "ESPERANDO REPUESTO") return "status-repuesto";
+      return "status-resuelto";
+    }
+
+    function getCurrentTimestamp() {
+      const now = new Date();
+      return now.toLocaleDateString("es-CO", { day: "2-digit", month: "2-digit", year: "numeric" }) +
+        " " + now.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function updateRoleUI() {
+      if (isAdmin) {
+        roleBadge.textContent = "🛡️ Modo Administrador";
+        roleBadge.classList.add("is-admin");
+        authToggleBtn.textContent = "Cerrar Sesión Admin";
+        authToggleBtn.classList.add("logout");
+        adminNav.classList.remove("hidden");
+        adminStats.classList.remove("hidden");
+        switchAdminView(currentAdminView);
+      } else {
+        roleBadge.textContent = "👤 Modo Cliente";
+        roleBadge.classList.remove("is-admin");
+        authToggleBtn.textContent = "🔐 Acceso Admin";
+        authToggleBtn.classList.remove("logout");
+        adminNav.classList.add("hidden");
+        adminStats.classList.add("hidden");
+        formSection.classList.remove("hidden");
+        ordersSection.classList.remove("hidden");
+        clientsSection.classList.add("hidden");
+        historySection.classList.add("hidden");
+      }
+      renderAll();
+    }
+
+    function switchAdminView(view) {
+      currentAdminView = view;
+      document.querySelectorAll(".admin-tab").forEach(tab => tab.classList.toggle("active", tab.dataset.view === view));
+      formSection.classList.toggle("hidden", view !== "servicios");
+      ordersSection.classList.toggle("hidden", view !== "servicios");
+      clientsSection.classList.toggle("hidden", view !== "clientes");
+      historySection.classList.toggle("hidden", view !== "historial");
+    }
+
+    function renderStats() {
+      document.getElementById("statTotal").textContent = orders.length;
+      document.getElementById("statRecibido").textContent = orders.filter(o => o.status === "RECIBIDO").length;
+      document.getElementById("statProceso").textContent = orders.filter(o => o.status === "EN PROCESO" || o.status === "ESPERANDO REPUESTO").length;
+      document.getElementById("statResuelto").textContent = orders.filter(o => o.status === "RESUELTO").length;
+    }
+
+    function renderOrders() {
+      const filtered = currentFilter === "TODOS" ? orders : orders.filter(o => o.status === currentFilter);
+      ordersCountEl.textContent = `${filtered.length} ${filtered.length === 1 ? "solicitud" : "solicitudes"}`;
+      ordersListEl.innerHTML = "";
+
+      filtered.forEach(order => {
+        const displayPhone = isAdmin ? order.phone : maskPhone(order.phone);
+        const clientWa = formatWaNumber(order.phone);
+        const waReplyText = encodeURIComponent(`Hola ${order.name}, te escribimos de *Mantenimiento y Soluciones* respecto a tu orden *#${order.id}* (${order.status}): "${order.desc}"`);
+
+        const item = document.createElement("article");
+        item.className = "order-item";
+
+        let adminControlsHTML = "";
+        if (isAdmin) {
+          adminControlsHTML = `
+            <div class="order-actions">
+              <select class="status-select" aria-label="Cambiar estado" onchange="updateOrderStatus('${order.id}', this.value)">
+                <option value="RECIBIDO" ${order.status === "RECIBIDO" ? "selected" : ""}>🔵 Recibido</option>
+                <option value="EN PROCESO" ${order.status === "EN PROCESO" ? "selected" : ""}>🟠 En Proceso</option>
+                <option value="ESPERANDO REPUESTO" ${order.status === "ESPERANDO REPUESTO" ? "selected" : ""}>🟡 En Repuesto</option>
+                <option value="RESUELTO" ${order.status === "RESUELTO" ? "selected" : ""}>🟢 Resuelto</option>
+              </select>
+              <div class="btn-group-mini">
+                <button type="button" class="btn-mini btn-note" onclick="editOrderNote('${order.id}')">📝 Nota</button>
+                <a class="btn-mini btn-wa" href="https://wa.me/${clientWa}?text=${waReplyText}" target="_blank" rel="noopener">💬 Contactar Cliente</a>
+                <button type="button" class="btn-mini btn-del" onclick="deleteOrder('${order.id}')">🗑️</button>
+              </div>
+            </div>
+          `;
+        }
+
+        const noteHTML = order.note ? `<div class="admin-note-box"><strong>Actualización técnica:</strong> ${order.note}</div>` : "";
+
+        item.innerHTML = `
+          <div class="order-top">
+            <div><span class="order-id">#${order.id}</span><span class="order-time"> • ${order.date}</span></div>
+            <span class="status-pill ${getStatusClass(order.status)}">${order.status}</span>
+          </div>
+          <div class="order-client"><span>👤 ${order.name}</span><span class="order-phone">📱 ${displayPhone}</span></div>
+          <p class="order-desc">${order.desc}</p>
+          ${noteHTML}
+          ${adminControlsHTML}
+        `;
+        ordersListEl.appendChild(item);
+      });
+    }
+
+    function renderClientsDB() {
+      const search = (document.getElementById("clientSearch").value || "").toLowerCase();
+      const map = new Map();
+      orders.forEach(o => {
+        const key = o.phone.replace(/\D/g, "") || o.name.toLowerCase();
+        if (!map.has(key)) map.set(key, { name: o.name, phone: o.phone, count: 1, lastDate: o.date });
+        else map.get(key).count += 1;
+      });
+
+      const clients = Array.from(map.values()).filter(c => c.name.toLowerCase().includes(search) || c.phone.includes(search));
+      document.getElementById("clientsCount").textContent = `${clients.length} clientes registrados`;
+      const tbody = document.getElementById("clientsTableBody");
+      tbody.innerHTML = "";
+
+      clients.forEach(c => {
+        const waUrl = `https://wa.me/${formatWaNumber(c.phone)}?text=${encodeURIComponent(`Hola ${c.name}, te saludamos de *Mantenimiento y Soluciones*.`)}`;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${c.name}</strong></td>
+          <td>${c.phone}</td>
+          <td><span class="status-pill status-recibido">${c.count} ${c.count === 1 ? "servicio" : "servicios"}</span></td>
+          <td>${c.lastDate}</td>
+          <td><a class="btn-mini btn-wa" href="${waUrl}" target="_blank" rel="noopener">💬 WhatsApp</a></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderHistory() {
+      const search = (document.getElementById("historySearch").value || "").toLowerCase();
+      const filtered = orders.filter(o => o.id.toLowerCase().includes(search) || o.name.toLowerCase().includes(search) || o.desc.toLowerCase().includes(search) || o.status.toLowerCase().includes(search));
+      const tbody = document.getElementById("historyTableBody");
+      tbody.innerHTML = "";
+
+      filtered.forEach(o => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>#${o.id}</strong></td>
+          <td style="white-space: nowrap;">${o.date}</td>
+          <td><strong>${o.name}</strong><br><small style="color:var(--muted);">${o.phone}</small></td>
+          <td>${o.desc}${o.note ? `<br><small style="color:var(--amber);"><em>Nota: ${o.note}</em></small>` : ""}</td>
+          <td><span class="status-pill ${getStatusClass(o.status)}">${o.status}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderAll() { renderStats(); renderOrders(); renderClientsDB(); renderHistory(); }
+
+    window.updateOrderStatus = function(id, newStatus) {
+      if (!isAdmin) return;
+      orders = orders.map(o => o.id === id ? { ...o, status: newStatus } : o);
+      saveOrders(orders); renderAll();
+    };
+
+    window.editOrderNote = function(id) {
+      if (!isAdmin) return;
+      const target = orders.find(o => o.id === id);
+      if (!target) return;
+      const newNote = prompt(`Nota o avance técnico para la orden #${id}:`, target.note || "");
+      if (newNote !== null) {
+        orders = orders.map(o => o.id === id ? { ...o, note: newNote.trim() } : o);
+        saveOrders(orders); renderAll();
+      }
+    };
+
+    window.deleteOrder = function(id) {
+      if (!isAdmin) return;
+      if (confirm(`¿Seguro que deseas eliminar la orden #${id} del registro?`)) {
+        orders = orders.filter(o => o.id !== id);
+        saveOrders(orders); renderAll();
+      }
+    };
+
+    authToggleBtn.addEventListener("click", () => {
+      if (isAdmin) { isAdmin = false; updateRoleUI(); }
+      else { loginError.style.display = "none"; adminPinInput.value = ""; loginModal.classList.add("open"); setTimeout(() => adminPinInput.focus(), 100); }
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (adminPinInput.value.trim() === ADMIN_PIN) { isAdmin = true; loginModal.classList.remove("open"); updateRoleUI(); }
+      else loginError.style.display = "block";
+    });
+
+    closeLoginBtn.addEventListener("click", () => loginModal.classList.remove("open"));
+    document.querySelectorAll(".admin-tab").forEach(tab => tab.addEventListener("click", () => switchAdminView(tab.dataset.view)));
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active"); currentFilter = btn.dataset.filter; renderOrders();
+      });
+    });
+
+    document.getElementById("clientSearch").addEventListener("input", renderClientsDB);
+    document.getElementById("historySearch").addEventListener("input", renderHistory);
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const headers = ["Orden", "Fecha", "Cliente", "Telefono", "Descripcion", "Estado", "Nota"];
+      const rows = orders.map(o => [o.id, o.date, `"${o.name.replace(/"/g, '""')}"`, o.phone, `"${o.desc.replace(/"/g, '""')}"`, o.status, `"${(o.note || "").replace(/"/g, '""')}"`]);
+      const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+      const link = document.createElement("a");
+      link.setAttribute("href", encodeURI(csvContent));
+      link.setAttribute("download", "historial_mantenimiento_y_soluciones.csv");
+      document.body.appendChild(link); link.click(); document.body.removeChild(link);
+    });
+
+    serviceForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("clientName").value.trim();
+      const phone = document.getElementById("clientPhone").value.trim();
+      const desc = document.getElementById("problemDesc").value.trim();
+      if (!name || !phone || !desc) return;
+
+      const maxIdNum = orders.reduce((max, o) => {
+        const num = parseInt(o.id.replace(/\D/g, ""), 10);
+        return !isNaN(num) && num > max ? num : max;
+      }, 1028);
+
+      const newOrder = { id: `ORD-${maxIdNum + 1}`, name, phone, desc, status: "RECIBIDO", date: getCurrentTimestamp(), note: "" };
+      orders.unshift(newOrder);
+      saveOrders(orders);
+
+      currentFilter = "TODOS";
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === "TODOS"));
+      renderAll();
+
+      const waMessage = encodeURIComponent(`¡Hola *Mantenimiento y Soluciones*! 👋\nAcabo de registrar una orden de servicio:\n\n🆔 *Orden:* #${newOrder.id}\n👤 *Nombre:* ${name}\n📱 *Teléfono/WhatsApp:* ${phone}\n🛠️ *Problema:* ${desc}`);
+      modalOrderNumber.textContent = `#${newOrder.id}`;
+      modalWaLink.href = `https://wa.me/${BUSINESS_PHONE}?text=${waMessage}`;
+      confirmModal.classList.add("open");
+      serviceForm.reset();
+    });
+
+    closeModalBtn.addEventListener("click", () => confirmModal.classList.remove("open"));
+    confirmModal.addEventListener("click", (e) => { if (e.target === confirmModal) confirmModal.classList.remove("open"); });
+
+    updateRoleUI();
+  </script>
+</body>
+</html>

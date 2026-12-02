@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Administrador</title>
+  <meta name="theme-color" content="#0F2544">
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #fff; padding: 20px; display: flex; justify-content: center; }
+    .container { background: #fff; color: #0F2544; width: 100%; max-width: 600px; border-radius: 16px; padding: 24px; }
+    .badge { background: #dc2626; color: #fff; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; }
+    input { width: 100%; padding: 12px; margin-bottom: 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; }
+    button { padding: 10px 14px; background: #0F2544; color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    button.orange { background: #FF6600; }
+    .user-item { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <span class="badge">ADMINISTRADOR EXCLUSIVO</span>
+    <h1 style="font-size:1.4rem; margin:10px 0 20px;">Control de Usuarios y Roles</h1>
+
+    <div id="admin-login">
+      <input type="email" id="email" placeholder="Correo de administrador">
+      <input type="password" id="password" placeholder="Contraseña">
+      <button id="btn-login" style="width:100%;">Entrar como Administrador</button>
+      <p id="err" style="color:#dc2626; font-size:0.85rem;"></p>
+    </div>
+
+    <div id="admin-panel" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <span style="font-size:0.9rem; color:#475569;">Usuarios registrados:</span>
+        <button id="btn-logout" style="background:#64748b;">Salir</button>
+      </div>
+      <div id="users-list">Cargando usuarios...</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import { getFirestore, collection, getDocs, doc, updateDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBbT0OJaSRvLExVj1922tkxAbxl_f-IE4s",
+      authDomain: "mantenimiento-soluciones.firebaseapp.com",
+      projectId: "mantenimiento-soluciones",
+      storageBucket: "mantenimiento-soluciones.firebasestorage.app",
+      messagingSenderId: "93047669926",
+      appId: "1:93047669926:web:05b324b77904baa88e6067"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const ADMIN_EMAIL = "luiscarlos0528@gmail.com";
+
+    document.getElementById("btn-login").onclick = async () => {
+      const email = document.getElementById("email").value.trim();
+      const pass = document.getElementById("password").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (e) {
+        document.getElementById("err").textContent = "Error al iniciar sesión.";
+      }
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        document.getElementById("admin-login").classList.remove("hidden");
+        document.getElementById("admin-panel").classList.add("hidden");
+        return;
+      }
+
+      if (user.email !== ADMIN_EMAIL) {
+        await signOut(auth);
+        document.getElementById("err").textContent = "Acceso denegado. Solo el administrador puede entrar aquí.";
+        return;
+      }
+
+      document.getElementById("admin-login").classList.add("hidden");
+      document.getElementById("admin-panel").classList.remove("hidden");
+      cargarUsuarios();
+    });
+
+    async function cargarUsuarios() {
+      const list = document.getElementById("users-list");
+      list.innerHTML = "";
+      const querySnapshot = await getDocs(collection(db, "usuarios"));
+      
+      if (querySnapshot.empty) {
+        list.innerHTML = "<p>Aún no hay clientes o contratistas registrados.</p>";
+        return;
+      }
+
+      querySnapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        const div = document.createElement("div");
+        div.className = "user-item";
+        const esContratista = data.rol === "contratista";
+        
+        div.innerHTML = `
+          <div>
+            <strong>${data.nombre}</strong><br>
+            <small style="color:#64748b;">${data.email}</small><br>
+            <span style="font-size:0.8rem; font-weight:bold; color:${esContratista ? '#FF6600' : '#0F2544'};">
+              Rol actual: ${data.rol.toUpperCase()}
+            </span>
+          </div>
+          <button class="${esContratista ? '' : 'orange'}">
+            ${esContratista ? 'Cambiar a Cliente' : 'Hacer Contratista'}
+          </button>
+        `;
+
+        div.querySelector("button").onclick = async () => {
+          const nuevoRol = esContratista ? "cliente" : "contratista";
+          await updateDoc(doc(db, "usuarios", docSnap.id), { rol: nuevoRol });
+          cargarUsuarios();
+        };
+
+        list.appendChild(div);
+      });
+    }
+
+    document.getElementById("btn-logout").onclick = () => signOut(auth);
+  </script>
+</body>
+</html>

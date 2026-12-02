@@ -138,13 +138,30 @@
       document.getElementById("welcome-user").textContent = "Hola, " + (snap.exists() ? snap.data().nombre : user.email);
     });
 
-    document.getElementById("btn-solicitar").onclick = async () => {
+        document.getElementById("btn-solicitar").onclick = async () => {
       const tipo = document.getElementById("servicio-tipo").value;
       const desc = document.getElementById("servicio-desc").value.trim();
       if (!desc) return alert("Describe tu solicitud.");
-      alert("Solicitud de " + tipo + " lista. (Cuando agregues la colección 'solicitudes' en Firestore se guardará en tiempo real).");
-      document.getElementById("servicio-desc").value = "";
+
+      try {
+        await addDoc(collection(db, "solicitudes"), {
+          clienteId: auth.currentUser.uid,
+          clienteEmail: auth.currentUser.email,
+          clienteNombre: document.getElementById("welcome-user").textContent.replace("Hola, ", ""),
+          tipo: tipo,
+          descripcion: desc,
+          estado: "pendiente",
+          contratistaId: "",
+          contratistaNombre: "Sin asignar",
+          creado: serverTimestamp()
+        });
+        alert("¡Solicitud enviada con éxito! Pronto un técnico atenderá tu requerimiento.");
+        document.getElementById("servicio-desc").value = "";
+      } catch (e) {
+        alert("Error al enviar la solicitud: " + e.message);
+      }
     };
+    
 
     document.getElementById("btn-logout").onclick = () => signOut(auth);
 

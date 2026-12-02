@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal de Contratistas</title>
+  <meta name="theme-color" content="#0F2544">
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0F2544; color: #fff; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+    .card { background: #fff; color: #0F2544; width: 100%; max-width: 450px; border-radius: 16px; padding: 28px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+    .badge { display: inline-block; background: #FF6600; color: #fff; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; }
+    input { width: 100%; padding: 12px; margin-bottom: 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 1rem; }
+    button { width: 100%; padding: 13px; background: #0F2544; color: #fff; border: none; border-radius: 10px; font-size: 1rem; font-weight: bold; cursor: pointer; }
+    .hidden { display: none; }
+    .msg { color: #dc2626; font-size: 0.85rem; margin-bottom: 10px; text-align: center; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <span class="badge">Área de Contratistas</span>
+    <h1 style="font-size: 1.4rem; margin: 12px 0;">Mantenimiento y Soluciones</h1>
+
+    <div id="login-box">
+      <p style="color:#475569; font-size:0.9rem;">Ingresa con tu cuenta autorizada de contratista:</p>
+      <div id="err" class="msg"></div>
+      <input type="email" id="email" placeholder="Correo electrónico">
+      <input type="password" id="password" placeholder="Contraseña">
+      <button id="btn-login">Ingresar al Panel Técnico</button>
+    </div>
+
+    <div id="contractor-panel" class="hidden">
+      <h2 id="tech-name" style="font-size: 1.1rem; color:#FF6600;">Bienvenido</h2>
+      <p style="font-size:0.9rem; color:#334155;">Acceso verificado. Aquí visualizarás las órdenes de trabajo asignadas por la administración.</p>
+      <div style="background:#f1f5f9; padding:16px; border-radius:10px; margin:16px 0; font-size:0.9rem;">
+        No tienes órdenes pendientes en este momento.
+      </div>
+      <button id="btn-logout">Cerrar Sesión</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBbT0OJaSRvLExVj1922tkxAbxl_f-IE4s",
+      authDomain: "mantenimiento-soluciones.firebaseapp.com",
+      projectId: "mantenimiento-soluciones",
+      storageBucket: "mantenimiento-soluciones.firebasestorage.app",
+      messagingSenderId: "93047669926",
+      appId: "1:93047669926:web:05b324b77904baa88e6067"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    document.getElementById("btn-login").onclick = async () => {
+      const email = document.getElementById("email").value.trim();
+      const pass = document.getElementById("password").value;
+      document.getElementById("err").textContent = "";
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (e) {
+        document.getElementById("err").textContent = "Credenciales incorrectas.";
+      }
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        document.getElementById("login-box").classList.remove("hidden");
+        document.getElementById("contractor-panel").classList.add("hidden");
+        return;
+      }
+
+      const snap = await getDoc(doc(db, "usuarios", user.uid));
+      if (!snap.exists() || snap.data().rol !== "contratista") {
+        await signOut(auth);
+        document.getElementById("err").textContent = "Acceso denegado. Tu cuenta no tiene permisos de contratista.";
+        return;
+      }
+
+      document.getElementById("login-box").classList.add("hidden");
+      document.getElementById("contractor-panel").classList.remove("hidden");
+      document.getElementById("tech-name").textContent = "Técnico: " + snap.data().nombre;
+    });
+
+    document.getElementById("btn-logout").onclick = () => signOut(auth);
+  </script>
+</body>
+</html>

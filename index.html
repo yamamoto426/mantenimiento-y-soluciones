@@ -3,68 +3,67 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mantenimiento y Soluciones - Clientes</title>
-  <link rel="manifest" href="./manifest.json">
+  <title>Panel Administrador - Mantenimiento y Soluciones</title>
   <meta name="theme-color" content="#0F2544">
-  <link rel="apple-touch-icon" href="./icon-512.png">
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #0F2544; color: #fff; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
-    .card { background: #fff; color: #0F2544; width: 100%; max-width: 420px; border-radius: 16px; padding: 28px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
-    .header { text-align: center; margin-bottom: 24px; }
-    .header img { width: 72px; height: 72px; border-radius: 16px; }
-    .header h1 { font-size: 1.4rem; margin: 12px 0 4px; }
-    .header p { color: #64748b; font-size: 0.9rem; margin: 0; }
-    input, textarea, select { width: 100%; padding: 12px; margin-bottom: 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 1rem; }
-    button { width: 100%; padding: 13px; background: #FF6600; color: #fff; border: none; border-radius: 10px; font-size: 1rem; font-weight: bold; cursor: pointer; }
-    button.secondary { background: #0F2544; margin-top: 8px; }
-    button.link-btn { background: transparent; color: #0F2544; font-weight: normal; text-decoration: underline; margin-top: 8px; padding: 6px; }
+    body { margin: 0; background: #0f172a; color: #fff; padding: 16px; display: flex; justify-content: center; }
+    .container { background: #fff; color: #0F2544; width: 100%; max-width: 650px; border-radius: 16px; padding: 22px; }
+    .badge { background: #dc2626; color: #fff; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; }
+    .tabs { display: flex; gap: 8px; margin: 16px 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+    .tab-btn { background: #e2e8f0; color: #0F2544; border: none; padding: 10px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; flex: 1; }
+    .tab-btn.active { background: #0F2544; color: #fff; }
+    input, select { width: 100%; padding: 10px; margin-bottom: 10px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; }
+    button.action { padding: 10px 14px; background: #0F2544; color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    button.orange { background: #FF6600; }
+    .card-item { border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px; margin-bottom: 12px; background: #f8fafc; }
+    .status { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; }
+    .st-pendiente { background: #fef08a; color: #854d0e; }
+    .st-en_proceso { background: #bae6fd; color: #075985; }
+    .st-completada { background: #bbf7d0; color: #166534; }
     .hidden { display: none; }
-    .msg { font-size: 0.85rem; color: #dc2626; text-align: center; margin-bottom: 10px; }
-    .badge { display: inline-block; background: #e2e8f0; padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; margin-bottom: 16px; }
   </style>
 </head>
 <body>
 
-  <div class="card">
-    <div class="header">
-      <img src="./icon-512.png" alt="Logo">
-      <h1>Mantenimiento y Soluciones</h1>
-      <p>Pronta solución a tus problemas</p>
+  <div class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span class="badge">ADMINISTRADOR EXCLUSIVO</span>
+      <button id="btn-logout" class="action hidden" style="background:#64748b; padding:6px 12px; font-size:0.85rem;">Salir</button>
+    </div>
+    <h1 style="font-size:1.35rem; margin:10px 0 4px;">Mantenimiento y Soluciones</h1>
+
+    <!-- Login Admin -->
+    <div id="admin-login" style="margin-top:16px;">
+      <input type="email" id="email" placeholder="Correo de administrador">
+      <input type="password" id="password" placeholder="Contraseña">
+      <button id="btn-login" class="action" style="width:100%;">Entrar como Administrador</button>
+      <p id="err" style="color:#dc2626; font-size:0.85rem;"></p>
     </div>
 
-    <!-- Sección de Acceso / Registro -->
-    <div id="auth-section">
-      <div id="error-msg" class="msg"></div>
-      <input type="text" id="nombre" class="hidden" placeholder="Tu nombre completo">
-      <input type="email" id="email" placeholder="Correo electrónico" required>
-      <input type="password" id="password" placeholder="Contraseña (mínimo 6 caracteres)" required>
-      <button id="btn-submit">Iniciar Sesión</button>
-      <button type="button" id="btn-toggle" class="link-btn">¿No tienes cuenta? Regístrate como Cliente</button>
-    </div>
+    <!-- Panel Principal -->
+    <div id="admin-panel" class="hidden">
+      <div class="tabs">
+        <button id="tab-sol" class="tab-btn active">Solicitudes</button>
+        <button id="tab-usr" class="tab-btn">Usuarios y Roles</button>
+      </div>
 
-    <!-- Panel del Cliente -->
-    <div id="client-panel" class="hidden">
-      <span class="badge">Portal de Clientes</span>
-      <h2 id="welcome-user" style="margin-top:0; font-size:1.2rem;">Hola</h2>
-      <p style="font-size:0.9rem; color:#475569;">Solicita un servicio técnico o de mantenimiento:</p>
-      <select id="servicio-tipo">
-        <option value="Electricidad">Electricidad</option>
-        <option value="Plomería">Plomería</option>
-        <option value="Pintura y Acabados">Pintura y Acabados</option>
-        <option value="CCTV y Redes">CCTV y Redes</option>
-        <option value="Obra Civil / General">Obra Civil / General</option>
-      </select>
-      <textarea id="servicio-desc" rows="3" placeholder="Describe brevemente lo que necesitas y tu dirección..."></textarea>
-      <button id="btn-solicitar">Enviar Solicitud</button>
-      <button id="btn-logout" class="secondary">Cerrar Sesión</button>
+      <!-- Sección Solicitudes -->
+      <div id="sec-solicitudes">
+        <div id="solicitudes-list">Cargando solicitudes...</div>
+      </div>
+
+      <!-- Sección Usuarios -->
+      <div id="sec-usuarios" class="hidden">
+        <div id="users-list">Cargando usuarios...</div>
+      </div>
     </div>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import { getFirestore, collection, getDocs, doc, updateDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBbT0OJaSRvLExVj1922tkxAbxl_f-IE4s",
@@ -80,95 +79,160 @@
     const db = getFirestore(app);
     const ADMIN_EMAIL = "luiscarlos0528@gmail.com";
 
-    let isRegister = false;
-    const errorMsg = document.getElementById("error-msg");
-    const nombreInput = document.getElementById("nombre");
-    const btnSubmit = document.getElementById("btn-submit");
-    const btnToggle = document.getElementById("btn-toggle");
+    let listaContratistas = [];
 
-    btnToggle.onclick = () => {
-      isRegister = !isRegister;
-      nombreInput.classList.toggle("hidden", !isRegister);
-      btnSubmit.textContent = isRegister ? "Crear Cuenta de Cliente" : "Iniciar Sesión";
-      btnToggle.textContent = isRegister ? "¿Ya tienes cuenta? Inicia sesión" : "¿No tienes cuenta? Regístrate como Cliente";
-      errorMsg.textContent = "";
+    // Navegación de pestañas
+    const tabSol = document.getElementById("tab-sol");
+    const tabUsr = document.getElementById("tab-usr");
+    const secSol = document.getElementById("sec-solicitudes");
+    const secUsr = document.getElementById("sec-usuarios");
+
+    tabSol.onclick = () => {
+      tabSol.classList.add("active"); tabUsr.classList.remove("active");
+      secSol.classList.remove("hidden"); secUsr.classList.add("hidden");
+    };
+    tabUsr.onclick = () => {
+      tabUsr.classList.add("active"); tabSol.classList.remove("active");
+      secUsr.classList.remove("hidden"); secSol.classList.add("hidden");
     };
 
-    btnSubmit.onclick = async () => {
+    document.getElementById("btn-login").onclick = async () => {
       const email = document.getElementById("email").value.trim();
       const pass = document.getElementById("password").value;
-      const nombre = nombreInput.value.trim();
-      errorMsg.textContent = "";
-
       try {
-        if (isRegister) {
-          if (!nombre) return errorMsg.textContent = "Escribe tu nombre.";
-          const cred = await createUserWithEmailAndPassword(auth, email, pass);
-          await setDoc(doc(db, "usuarios", cred.user.uid), {
-            nombre, email, rol: "cliente", creado: serverTimestamp()
-          });
-        } else {
-          await signInWithEmailAndPassword(auth, email, pass);
-        }
+        await signInWithEmailAndPassword(auth, email, pass);
       } catch (e) {
-        errorMsg.textContent = "Error: Verifica tus datos o contraseña (mín. 6 caracteres).";
+        document.getElementById("err").textContent = "Error al iniciar sesión.";
       }
     };
 
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
-        document.getElementById("auth-section").classList.remove("hidden");
-        document.getElementById("client-panel").classList.add("hidden");
+        document.getElementById("admin-login").classList.remove("hidden");
+        document.getElementById("admin-panel").classList.add("hidden");
+        document.getElementById("btn-logout").classList.add("hidden");
         return;
       }
 
-      if (user.email === ADMIN_EMAIL) {
-        window.location.href = "./admin.html";
+      if (user.email !== ADMIN_EMAIL) {
+        await signOut(auth);
+        document.getElementById("err").textContent = "Acceso denegado. Solo el administrador puede entrar aquí.";
         return;
       }
 
-      const snap = await getDoc(doc(db, "usuarios", user.uid));
-      if (snap.exists() && snap.data().rol === "contratista") {
-        window.location.href = "./contratistas.html";
-        return;
-      }
-
-      document.getElementById("auth-section").classList.add("hidden");
-      document.getElementById("client-panel").classList.remove("hidden");
-      document.getElementById("welcome-user").textContent = "Hola, " + (snap.exists() ? snap.data().nombre : user.email);
+      document.getElementById("admin-login").classList.add("hidden");
+      document.getElementById("admin-panel").classList.remove("hidden");
+      document.getElementById("btn-logout").classList.remove("hidden");
+      
+      await cargarUsuarios();
+      escucharSolicitudes();
     });
 
-        document.getElementById("btn-solicitar").onclick = async () => {
-      const tipo = document.getElementById("servicio-tipo").value;
-      const desc = document.getElementById("servicio-desc").value.trim();
-      if (!desc) return alert("Describe tu solicitud.");
+    async function cargarUsuarios() {
+      const list = document.getElementById("users-list");
+      list.innerHTML = "";
+      listaContratistas = [];
+      const querySnapshot = await getDocs(collection(db, "usuarios"));
 
-      try {
-        await addDoc(collection(db, "solicitudes"), {
-          clienteId: auth.currentUser.uid,
-          clienteEmail: auth.currentUser.email,
-          clienteNombre: document.getElementById("welcome-user").textContent.replace("Hola, ", ""),
-          tipo: tipo,
-          descripcion: desc,
-          estado: "pendiente",
-          contratistaId: "",
-          contratistaNombre: "Sin asignar",
-          creado: serverTimestamp()
-        });
-        alert("¡Solicitud enviada con éxito! Pronto un técnico atenderá tu requerimiento.");
-        document.getElementById("servicio-desc").value = "";
-      } catch (e) {
-        alert("Error al enviar la solicitud: " + e.message);
+      if (querySnapshot.empty) {
+        list.innerHTML = "<p>Aún no hay usuarios registrados.</p>";
+        return;
       }
-    };
-    
+
+      querySnapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        const esContratista = data.rol === "contratista";
+        if (esContratista) {
+          listaContratistas.push({ id: docSnap.id, nombre: data.nombre });
+        }
+
+        const div = document.createElement("div");
+        div.className = "card-item";
+        div.style.display = "flex";
+        div.style.justifyContent = "space-between";
+        div.style.alignItems = "center";
+        div.style.flexWrap = "wrap";
+        div.style.gap = "10px";
+
+        div.innerHTML = `
+          <div>
+            <strong>${data.nombre}</strong><br>
+            <small style="color:#64748b;">${data.email}</small><br>
+            <span style="font-size:0.8rem; font-weight:bold; color:${esContratista ? '#FF6600' : '#0F2544'};">
+              Rol: ${data.rol.toUpperCase()}
+            </span>
+          </div>
+          <button class="action ${esContratista ? '' : 'orange'}">
+            ${esContratista ? 'Cambiar a Cliente' : 'Hacer Contratista'}
+          </button>
+        `;
+
+        div.querySelector("button").onclick = async () => {
+          const nuevoRol = esContratista ? "cliente" : "contratista";
+          await updateDoc(doc(db, "usuarios", docSnap.id), { rol: nuevoRol });
+          await cargarUsuarios();
+        };
+
+        list.appendChild(div);
+      });
+    }
+
+    function escucharSolicitudes() {
+      const q = query(collection(db, "solicitudes"), orderBy("creado", "desc"));
+      onSnapshot(q, (snapshot) => {
+        const list = document.getElementById("solicitudes-list");
+        list.innerHTML = "";
+
+        if (snapshot.empty) {
+          list.innerHTML = "<p>No hay solicitudes de servicio aún.</p>";
+          return;
+        }
+
+        snapshot.forEach((docSnap) => {
+          const sol = docSnap.data();
+          const div = document.createElement("div");
+          div.className = "card-item";
+
+          let opcionesContratistas = `<option value="">-- Seleccionar Contratista --</option>`;
+          listaContratistas.forEach(c => {
+            const sel = sol.contratistaId === c.id ? "selected" : "";
+            opcionesContratistas += `<option value="${c.id}" ${sel}>${c.nombre}</option>`;
+          });
+
+          div.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong style="color:#FF6600; font-size:1.05rem;">${sol.tipo}</strong>
+              <span class="status st-${sol.estado}">${sol.estado.replace("_", " ")}</span>
+            </div>
+            <p style="margin:6px 0; font-size:0.95rem;">${sol.descripcion}</p>
+            <small style="color:#475569; display:block; margin-bottom:10px;">
+              Cliente: <strong>${sol.clienteNombre}</strong> (${sol.clienteEmail})
+            </small>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <select class="sel-tecnico" style="margin:0; flex:1;">
+                ${opcionesContratistas}
+              </select>
+              <button class="action orange btn-asignar">Asignar</button>
+            </div>
+          `;
+
+          div.querySelector(".btn-asignar").onclick = async () => {
+            const select = div.querySelector(".sel-tecnico");
+            const cId = select.value;
+            const cNombre = cId ? select.options[select.selectedIndex].text : "Sin asignar";
+            await updateDoc(doc(db, "solicitudes", docSnap.id), {
+              contratistaId: cId,
+              contratistaNombre: cNombre
+            });
+            alert("Orden actualizada y asignada a: " + cNombre);
+          };
+
+          list.appendChild(div);
+        });
+      });
+    }
 
     document.getElementById("btn-logout").onclick = () => signOut(auth);
-
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js");
-    }
   </script>
 </body>
-  </html>
-  
+</html>

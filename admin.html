@@ -3,46 +3,67 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Panel Administrador</title>
+  <title>Panel Administrador - Mantenimiento y Soluciones</title>
   <meta name="theme-color" content="#0F2544">
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #0f172a; color: #fff; padding: 20px; display: flex; justify-content: center; }
-    .container { background: #fff; color: #0F2544; width: 100%; max-width: 600px; border-radius: 16px; padding: 24px; }
+    body { margin: 0; background: #0f172a; color: #fff; padding: 16px; display: flex; justify-content: center; }
+    .container { background: #fff; color: #0F2544; width: 100%; max-width: 650px; border-radius: 16px; padding: 22px; }
     .badge { background: #dc2626; color: #fff; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; }
-    input { width: 100%; padding: 12px; margin-bottom: 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; }
-    button { padding: 10px 14px; background: #0F2544; color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .tabs { display: flex; gap: 8px; margin: 16px 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+    .tab-btn { background: #e2e8f0; color: #0F2544; border: none; padding: 10px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; flex: 1; }
+    .tab-btn.active { background: #0F2544; color: #fff; }
+    input, select { width: 100%; padding: 10px; margin-bottom: 10px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; }
+    button.action { padding: 10px 14px; background: #0F2544; color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
     button.orange { background: #FF6600; }
-    .user-item { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .card-item { border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px; margin-bottom: 12px; background: #f8fafc; }
+    .status { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; }
+    .st-pendiente { background: #fef08a; color: #854d0e; }
+    .st-en_proceso { background: #bae6fd; color: #075985; }
+    .st-completada { background: #bbf7d0; color: #166534; }
     .hidden { display: none; }
   </style>
 </head>
 <body>
 
   <div class="container">
-    <span class="badge">ADMINISTRADOR EXCLUSIVO</span>
-    <h1 style="font-size:1.4rem; margin:10px 0 20px;">Control de Usuarios y Roles</h1>
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span class="badge">ADMINISTRADOR EXCLUSIVO</span>
+      <button id="btn-logout" class="action hidden" style="background:#64748b; padding:6px 12px; font-size:0.85rem;">Salir</button>
+    </div>
+    <h1 style="font-size:1.35rem; margin:10px 0 4px;">Mantenimiento y Soluciones</h1>
 
-    <div id="admin-login">
+    <!-- Login Admin -->
+    <div id="admin-login" style="margin-top:16px;">
       <input type="email" id="email" placeholder="Correo de administrador">
       <input type="password" id="password" placeholder="Contraseña">
-      <button id="btn-login" style="width:100%;">Entrar como Administrador</button>
+      <button id="btn-login" class="action" style="width:100%;">Entrar como Administrador</button>
       <p id="err" style="color:#dc2626; font-size:0.85rem;"></p>
     </div>
 
+    <!-- Panel Principal -->
     <div id="admin-panel" class="hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <span style="font-size:0.9rem; color:#475569;">Usuarios registrados:</span>
-        <button id="btn-logout" style="background:#64748b;">Salir</button>
+      <div class="tabs">
+        <button id="tab-sol" class="tab-btn active">Solicitudes</button>
+        <button id="tab-usr" class="tab-btn">Usuarios y Roles</button>
       </div>
-      <div id="users-list">Cargando usuarios...</div>
+
+      <!-- Sección Solicitudes -->
+      <div id="sec-solicitudes">
+        <div id="solicitudes-list">Cargando solicitudes...</div>
+      </div>
+
+      <!-- Sección Usuarios -->
+      <div id="sec-usuarios" class="hidden">
+        <div id="users-list">Cargando usuarios...</div>
+      </div>
     </div>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-    import { getFirestore, collection, getDocs, doc, updateDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+    import { getFirestore, collection, getDocs, doc, updateDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBbT0OJaSRvLExVj1922tkxAbxl_f-IE4s",
@@ -58,6 +79,23 @@
     const db = getFirestore(app);
     const ADMIN_EMAIL = "luiscarlos0528@gmail.com";
 
+    let listaContratistas = [];
+
+    // Navegación de pestañas
+    const tabSol = document.getElementById("tab-sol");
+    const tabUsr = document.getElementById("tab-usr");
+    const secSol = document.getElementById("sec-solicitudes");
+    const secUsr = document.getElementById("sec-usuarios");
+
+    tabSol.onclick = () => {
+      tabSol.classList.add("active"); tabUsr.classList.remove("active");
+      secSol.classList.remove("hidden"); secUsr.classList.add("hidden");
+    };
+    tabUsr.onclick = () => {
+      tabUsr.classList.add("active"); tabSol.classList.remove("active");
+      secUsr.classList.remove("hidden"); secSol.classList.add("hidden");
+    };
+
     document.getElementById("btn-login").onclick = async () => {
       const email = document.getElementById("email").value.trim();
       const pass = document.getElementById("password").value;
@@ -72,6 +110,7 @@
       if (!user) {
         document.getElementById("admin-login").classList.remove("hidden");
         document.getElementById("admin-panel").classList.add("hidden");
+        document.getElementById("btn-logout").classList.add("hidden");
         return;
       }
 
@@ -83,34 +122,47 @@
 
       document.getElementById("admin-login").classList.add("hidden");
       document.getElementById("admin-panel").classList.remove("hidden");
-      cargarUsuarios();
+      document.getElementById("btn-logout").classList.remove("hidden");
+      
+      await cargarUsuarios();
+      escucharSolicitudes();
     });
 
     async function cargarUsuarios() {
       const list = document.getElementById("users-list");
       list.innerHTML = "";
+      listaContratistas = [];
       const querySnapshot = await getDocs(collection(db, "usuarios"));
-      
+
       if (querySnapshot.empty) {
-        list.innerHTML = "<p>Aún no hay clientes o contratistas registrados.</p>";
+        list.innerHTML = "<p>Aún no hay usuarios registrados.</p>";
         return;
       }
 
       querySnapshot.forEach((docSnap) => {
         const data = docSnap.data();
-        const div = document.createElement("div");
-        div.className = "user-item";
         const esContratista = data.rol === "contratista";
-        
+        if (esContratista) {
+          listaContratistas.push({ id: docSnap.id, nombre: data.nombre });
+        }
+
+        const div = document.createElement("div");
+        div.className = "card-item";
+        div.style.display = "flex";
+        div.style.justifyContent = "space-between";
+        div.style.alignItems = "center";
+        div.style.flexWrap = "wrap";
+        div.style.gap = "10px";
+
         div.innerHTML = `
           <div>
             <strong>${data.nombre}</strong><br>
             <small style="color:#64748b;">${data.email}</small><br>
             <span style="font-size:0.8rem; font-weight:bold; color:${esContratista ? '#FF6600' : '#0F2544'};">
-              Rol actual: ${data.rol.toUpperCase()}
+              Rol: ${data.rol.toUpperCase()}
             </span>
           </div>
-          <button class="${esContratista ? '' : 'orange'}">
+          <button class="action ${esContratista ? '' : 'orange'}">
             ${esContratista ? 'Cambiar a Cliente' : 'Hacer Contratista'}
           </button>
         `;
@@ -118,10 +170,65 @@
         div.querySelector("button").onclick = async () => {
           const nuevoRol = esContratista ? "cliente" : "contratista";
           await updateDoc(doc(db, "usuarios", docSnap.id), { rol: nuevoRol });
-          cargarUsuarios();
+          await cargarUsuarios();
         };
 
         list.appendChild(div);
+      });
+    }
+
+    function escucharSolicitudes() {
+      const q = query(collection(db, "solicitudes"), orderBy("creado", "desc"));
+      onSnapshot(q, (snapshot) => {
+        const list = document.getElementById("solicitudes-list");
+        list.innerHTML = "";
+
+        if (snapshot.empty) {
+          list.innerHTML = "<p>No hay solicitudes de servicio aún.</p>";
+          return;
+        }
+
+        snapshot.forEach((docSnap) => {
+          const sol = docSnap.data();
+          const div = document.createElement("div");
+          div.className = "card-item";
+
+          let opcionesContratistas = `<option value="">-- Seleccionar Contratista --</option>`;
+          listaContratistas.forEach(c => {
+            const sel = sol.contratistaId === c.id ? "selected" : "";
+            opcionesContratistas += `<option value="${c.id}" ${sel}>${c.nombre}</option>`;
+          });
+
+          div.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong style="color:#FF6600; font-size:1.05rem;">${sol.tipo}</strong>
+              <span class="status st-${sol.estado}">${sol.estado.replace("_", " ")}</span>
+            </div>
+            <p style="margin:6px 0; font-size:0.95rem;">${sol.descripcion}</p>
+            <small style="color:#475569; display:block; margin-bottom:10px;">
+              Cliente: <strong>${sol.clienteNombre}</strong> (${sol.clienteEmail})
+            </small>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <select class="sel-tecnico" style="margin:0; flex:1;">
+                ${opcionesContratistas}
+              </select>
+              <button class="action orange btn-asignar">Asignar</button>
+            </div>
+          `;
+
+          div.querySelector(".btn-asignar").onclick = async () => {
+            const select = div.querySelector(".sel-tecnico");
+            const cId = select.value;
+            const cNombre = cId ? select.options[select.selectedIndex].text : "Sin asignar";
+            await updateDoc(doc(db, "solicitudes", docSnap.id), {
+              contratistaId: cId,
+              contratistaNombre: cNombre
+            });
+            alert("Orden actualizada y asignada a: " + cNombre);
+          };
+
+          list.appendChild(div);
+        });
       });
     }
 

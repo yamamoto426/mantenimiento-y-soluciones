@@ -10,6 +10,8 @@
     body { margin: 0; background: #0f172a; color: #fff; padding: 16px; display: flex; justify-content: center; }
     .container { background: #fff; color: #0F2544; width: 100%; max-width: 650px; border-radius: 16px; padding: 22px; align-self: flex-start; }
     .badge { background: #dc2626; color: #fff; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; }
+    .back-link { display: inline-flex; align-items: center; gap: 4px; background: #e2e8f0; color: #0F2544; text-decoration: none; padding: 6px 11px; border-radius: 8px; font-size: 0.85rem; font-weight: bold; }
+    .back-link:hover { background: #cbd5e1; }
     .tabs { display: flex; gap: 6px; margin: 16px 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
     .tab-btn { background: #e2e8f0; color: #0F2544; border: none; padding: 10px 6px; border-radius: 8px; font-weight: bold; cursor: pointer; flex: 1; font-size: 0.9rem; }
     .tab-btn.active { background: #0F2544; color: #fff; }
@@ -45,7 +47,10 @@
   <div class="container">
     <div style="display:flex; justify-content:space-between; align-items:center;">
       <span class="badge">ADMINISTRADOR EXCLUSIVO</span>
-      <button id="btn-logout" class="action hidden" style="background:#64748b; padding:6px 12px; font-size:0.85rem;">Salir</button>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <a href="./app-shell.html" class="back-link" aria-label="Volver al selector de paneles">← Paneles</a>
+        <button id="btn-logout" class="action hidden" style="background:#64748b; padding:6px 12px; font-size:0.85rem;">Salir</button>
+      </div>
     </div>
     <h1 style="font-size:1.35rem; margin:10px 0 4px;">Mantenimiento y Soluciones</h1>
 

@@ -49,11 +49,14 @@
       <h2 id="welcome-user" style="margin-top:0; font-size:1.2rem;">Hola</h2>
       <p style="font-size:0.9rem; color:#475569;">Solicita un servicio técnico o de mantenimiento:</p>
       <select id="servicio-tipo">
-        <option value="Electricidad">Electricidad</option>
         <option value="Plomería">Plomería</option>
-        <option value="Pintura y Acabados">Pintura y Acabados</option>
-        <option value="CCTV y Redes">CCTV y Redes</option>
-        <option value="Obra Civil / General">Obra Civil / General</option>
+        <option value="Electricidad">Electricidad</option>
+        <option value="Aires acondicionados">Aires acondicionados</option>
+        <option value="Instalaciones">Instalaciones</option>
+        <option value="Carpintería">Carpintería</option>
+        <option value="Lavado de muebles">Lavado de muebles</option>
+        <option value="Tapicería">Tapicería</option>
+        <option value="Jardinería">Jardinería</option>
       </select>
       <textarea id="servicio-desc" rows="3" placeholder="Describe brevemente lo que necesitas y tu dirección..."></textarea>
       <button id="btn-solicitar">Enviar Solicitud</button>
@@ -138,7 +141,7 @@
       document.getElementById("welcome-user").textContent = "Hola, " + (snap.exists() ? snap.data().nombre : user.email);
     });
 
-        document.getElementById("btn-solicitar").onclick = async () => {
+    document.getElementById("btn-solicitar").onclick = async () => {
       const tipo = document.getElementById("servicio-tipo").value;
       const desc = document.getElementById("servicio-desc").value.trim();
       if (!desc) return alert("Describe tu solicitud.");
@@ -162,7 +165,6 @@
       }
     };
 
-
     document.getElementById("btn-logout").onclick = () => signOut(auth);
 
     if ("serviceWorker" in navigator) {
@@ -170,5 +172,4 @@
     }
   </script>
 </body>
-        </html>
-        
+</html>

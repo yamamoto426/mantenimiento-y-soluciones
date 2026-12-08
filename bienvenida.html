@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Mantenimiento y Soluciones | Servicios Técnicos a Domicilio</title>
   <meta name="description" content="Pida un servicio técnico para su hogar u oficina en pocos pasos. Plomería, electricidad, aires acondicionados, instalaciones y más.">
@@ -21,6 +21,7 @@
       --text: #1e293b;
       --muted: #64748b;
       --border: #e2e8f0;
+      --error: #b3261e;
     }
 
     * {
@@ -34,6 +35,7 @@
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.5;
+      min-height: 100vh;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -109,10 +111,8 @@
       color: #ffffff;
       border-radius: 20px;
       padding: 28px 22px;
-      margin-bottom: 28px;
+      margin-bottom: 24px;
       box-shadow: 0 10px 25px rgba(15, 37, 68, 0.16);
-      position: relative;
-      overflow: hidden;
     }
 
     .hero-pill {
@@ -140,14 +140,20 @@
     .hero p {
       font-size: 0.95rem;
       color: #cbd5e1;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .hero-cta {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 10px;
       width: 100%;
       background: var(--orange);
       color: #ffffff;
@@ -155,7 +161,9 @@
       font-weight: 700;
       font-size: 1rem;
       padding: 14px 20px;
+      border: 0;
       border-radius: 12px;
+      cursor: pointer;
       box-shadow: 0 4px 14px rgba(255, 102, 0, 0.35);
       transition: transform 0.15s ease, background 0.2s ease;
     }
@@ -168,15 +176,39 @@
       transform: scale(0.98);
     }
 
+    .hero-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 13px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .hero-secondary:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .hero-secondary:disabled, .hero-cta:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
     /* Encabezados de sección */
     .section-title {
       font-size: 1.15rem;
       font-weight: 800;
       color: var(--navy);
       margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
     }
 
     /* Cuadrícula de servicios */
@@ -184,7 +216,7 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 12px;
-      margin-bottom: 32px;
+      margin-bottom: 30px;
     }
 
     .service-card {
@@ -240,7 +272,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      margin-bottom: 28px;
+      margin-bottom: 26px;
     }
 
     .step-card {
@@ -280,11 +312,97 @@
       color: var(--muted);
     }
 
+    /* Formulario de registro tras Google */
+    .reg-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 8px 20px rgba(15, 37, 68, 0.08);
+      margin-bottom: 24px;
+    }
+
+    .reg-card h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .reg-card > p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .reg-form {
+      display: grid;
+      gap: 14px;
+    }
+
+    .reg-form label {
+      display: grid;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--navy);
+    }
+
+    .reg-form label small {
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .reg-form input {
+      font: inherit;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      color: var(--text);
+      width: 100%;
+    }
+
+    .reg-form input:focus {
+      outline: none;
+      border-color: var(--navy);
+    }
+
+    .btn-save {
+      width: 100%;
+      background: var(--orange);
+      color: #ffffff;
+      border: 0;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .btn-save:hover {
+      background: var(--orange-hover);
+    }
+
+    .btn-save:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .msg {
+      min-height: 1.2em;
+      font-size: 0.9rem;
+      color: var(--error);
+      margin-top: 10px;
+      font-weight: 600;
+    }
+
     .footer-note {
       text-align: center;
-      font-size: 0.8rem;
+      font-size: 0.85rem;
       color: var(--muted);
-      padding-top: 12px;
+      padding-top: 14px;
       border-top: 1px solid var(--border);
     }
 
@@ -292,6 +410,32 @@
       color: var(--navy);
       font-weight: 700;
       text-decoration: none;
+    }
+
+    .oculto {
+      display: none;
+    }
+
+    .cargando {
+      text-align: center;
+      padding: 80px 16px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--orange);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      #vistaRegistro:not(.oculto) {
+        animation: entra 0.25s ease-out;
+      }
+      @keyframes entra {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: none; }
+      }
     }
   </style>
 </head>
@@ -308,100 +452,254 @@
       <a href="./index.html" class="btn-login-top">Ingresar</a>
     </header>
 
-    <section class="hero">
-      <span class="hero-pill">Servicio técnico confiable</span>
-      <h1>Pida un servicio para su hogar en pocos pasos</h1>
-      <p>Un técnico verificado va hasta su casa u oficina. Usted pide, nosotros asignamos.</p>
-      <a href="./index.html" class="hero-cta">Solicitar servicio ahora →</a>
-    </section>
+    <main>
+      <div id="vistaCarga" class="cargando">Cargando…</div>
 
-    <h2 class="section-title">Servicios disponibles</h2>
-    <div class="services-grid">
-      <a href="./index.html" class="service-card">
-        <div class="service-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      <!-- Bienvenida: se muestra a quien no tiene sesión -->
+      <section id="vistaBienvenida" class="oculto">
+        <div class="hero">
+          <span class="hero-pill">Servicio técnico confiable</span>
+          <h1>Pida un servicio para su hogar en pocos pasos</h1>
+          <p>Un técnico verificado va hasta su casa u oficina. Usted pide, nosotros asignamos.</p>
+          <div class="hero-actions">
+            <button id="btnGoogle" class="hero-cta" type="button">
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#ffffff" d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z"/>
+              </svg>
+              Continuar con Google
+            </button>
+            <a href="./index.html" class="hero-secondary">Solicitar o entrar con correo</a>
+          </div>
+          <p class="msg" id="msgLogin" role="alert" style="color:#ffd8bf;"></p>
         </div>
-        <span class="service-name">Plomería</span>
-      </a>
 
-      <a href="./index.html" class="service-card">
-        <div class="service-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        </div>
-        <span class="service-name">Electricidad</span>
-      </a>
+        <h2 class="section-title">Servicios disponibles</h2>
+        <div class="services-grid">
+          <a href="./index.html" class="service-card">
+            <div class="service-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            </div>
+            <span class="service-name">Plomería</span>
+          </a>
 
-      <a href="./index.html" class="service-card">
-        <div class="service-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg>
-        </div>
-        <span class="service-name">Aires acondicionados</span>
-      </a>
+          <a href="./index.html" class="service-card">
+            <div class="service-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <span class="service-name">Electricidad</span>
+          </a>
 
-      <a href="./index.html" class="service-card">
-        <div class="service-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M14 4 4 14l6 6 10-10z"/><path d="m16 6 2 2"/><path d="m7 17 3 3"/></svg>
-        </div>
-        <span class="service-name">Instalaciones</span>
-      </a>
+          <a href="./index.html" class="service-card">
+            <div class="service-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg>
+            </div>
+            <span class="service-name">Aires acondicionados</span>
+          </a>
 
-      <a href="./index.html" class="service-card">
-        <div class="service-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="m15 12-8.5 8.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m20.91 11.7-1.25-1.25c-.6-.6-.93-1.4-.93-2.25v-.86L16.01 4.6a5.56 5.56 0 0 0-3.94-1.64H9l.92.82A6.18 6.18 0 0 1 12 8.4v1.56l2 2h2.47l2.26 1.91"/></svg>
-        </div>
-        <span class="service-name">Carpintería</span>
-      </a>
+          <a href="./index.html" class="service-card">
+            <div class="service-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M14 4 4 14l6 6 10-10z"/><path d="m16 6 2 2"/><path d="m7 17 3 3"/></svg>
+            </div>
+            <span class="service-name">Instalaciones</span>
+          </a>
 
-      <a href="./index.html" class="service-card">
-        <div class="service-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg>
-        </div>
-        <span class="service-name">Lavado de muebles</span>
-      </a>
+          <a href="./index.html" class="service-card">
+            <div class="service-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="m15 12-8.5 8.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m20.91 11.7-1.25-1.25c-.6-.6-.93-1.4-.93-2.25v-.86L16.01 4.6a5.56 5.56 0 0 0-3.94-1.64H9l.92.82A6.18 6.18 0 0 1 12 8.4v1.56l2 2h2.47l2.26 1.91"/></svg>
+            </div>
+            <span class="service-name">Carpintería</span>
+          </a>
 
-      <a href="./index.html" class="service-card">
-        <div class="service-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3"/><path d="M2 11v5a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v2H6v-2a2 2 0 0 0-4 0Z"/><path d="M4 18v2"/><path d="M20 18v2"/></svg>
-        </div>
-        <span class="service-name">Tapicería</span>
-      </a>
+          <a href="./index.html" class="service-card">
+            <div class="service-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg>
+            </div>
+            <span class="service-name">Lavado de muebles</span>
+          </a>
 
-      <a href="./index.html" class="service-card">
-        <div class="service-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
-        </div>
-        <span class="service-name">Jardinería</span>
-      </a>
-    </div>
+          <a href="./index.html" class="service-card">
+            <div class="service-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3"/><path d="M2 11v5a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v2H6v-2a2 2 0 0 0-4 0Z"/><path d="M4 18v2"/><path d="M20 18v2"/></svg>
+            </div>
+            <span class="service-name">Tapicería</span>
+          </a>
 
-    <h2 class="section-title">Cómo funciona</h2>
-    <div class="steps-list">
-      <div class="step-card">
-        <div class="step-num">1</div>
-        <div class="step-body">
-          <strong>Regístrese una sola vez</strong>
-          <p>Cree su cuenta rápida para gestionar todas sus solicitudes en un solo lugar.</p>
+          <a href="./index.html" class="service-card">
+            <div class="service-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+            </div>
+            <span class="service-name">Jardinería</span>
+          </a>
         </div>
-      </div>
-      <div class="step-card">
-        <div class="step-num">2</div>
-        <div class="step-body">
-          <strong>Describa lo que necesita</strong>
-          <p>Seleccione el servicio, indique la dirección y elija su fecha preferida.</p>
-        </div>
-      </div>
-      <div class="step-card">
-        <div class="step-num">3</div>
-        <div class="step-body">
-          <strong>Reciba al técnico asignado</strong>
-          <p>Le asignamos un especialista verificado y puede calificar su atención al finalizar.</p>
-        </div>
-      </div>
-    </div>
 
-    <footer class="footer-note">
-      ¿Ya tienes cuenta? <a href="./index.html">Inicia sesión aquí</a>
-    </footer>
+        <h2 class="section-title">Cómo funciona</h2>
+        <div class="steps-list">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <strong>Regístrese una sola vez</strong>
+              <p>Entre con Google y complete sus datos de contacto.</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <strong>Elija el servicio</strong>
+              <p>Seleccione el servicio y cuéntenos qué necesita.</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <strong>Reciba a su técnico</strong>
+              <p>Siga el estado de sus solicitudes desde la app.</p>
+            </div>
+          </div>
+        </div>
+
+        <footer class="footer-note">
+          ¿Ya tienes cuenta con correo y contraseña? <a href="./index.html">Inicia sesión aquí</a>
+        </footer>
+      </section>
+
+      <!-- Registro básico: se muestra tras entrar con Google si aún no hay datos guardados -->
+      <section id="vistaRegistro" class="oculto">
+        <div class="reg-card">
+          <span class="hero-pill" style="margin-bottom:10px;">Último paso</span>
+          <h1>Complete sus datos</h1>
+          <p>Solo los pedimos esta vez. Quedan guardados para sus próximas solicitudes.</p>
+          <form id="formRegistro" class="reg-form" novalidate>
+            <label>Nombre completo
+              <input id="nombre" name="nombre" autocomplete="name" required>
+            </label>
+            <label>Teléfono
+              <input id="telefono" name="telefono" type="tel" inputmode="tel" autocomplete="tel" required>
+            </label>
+            <label>Correo
+              <input id="correo" name="correo" type="email" autocomplete="email" required>
+            </label>
+            <label>Dirección
+              <input id="direccion" name="direccion" autocomplete="street-address" required>
+            </label>
+            <label>Red social <small>(opcional: Instagram, Facebook, etc.)</small>
+              <input id="red" name="red" placeholder="@usuario o enlace">
+            </label>
+            <button class="btn-save" id="btnGuardar" type="submit">Guardar y continuar</button>
+            <p class="msg" id="msgForm" role="alert"></p>
+          </form>
+        </div>
+      </section>
+    </main>
   </div>
+
+  <script type="module">
+    const firebaseConfig = {
+      apiKey: "AIzaSyBbT0OJaSRvLExVj1922tkxAbxl_f-IE4s",
+      authDomain: "mantenimiento-soluciones.firebaseapp.com",
+      projectId: "mantenimiento-soluciones",
+      appId: "1:93047669926:web:05b324b77904baa88e6067"
+    };
+
+    const PAGINA_PRINCIPAL = "app-shell.html";
+    const ADMIN_EMAIL = "luiscarlos0528@gmail.com";
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import * as FA from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, serverTimestamp }
+      from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    const { GoogleAuthProvider, signInWithPopup, onAuthStateChanged } = FA;
+    const app = initializeApp(firebaseConfig);
+    const auth = FA.getAuth(app);
+    const db = getFirestore(app);
+
+    const $ = id => document.getElementById(id);
+    const mostrar = id => {
+      ["vistaCarga", "vistaBienvenida", "vistaRegistro"].forEach(v => $(v).classList.toggle("oculto", v !== id));
+    };
+
+    let usuario = null;
+
+    onAuthStateChanged(auth, async user => {
+      usuario = user;
+      if (!user) { mostrar("vistaBienvenida"); return; }
+      if (user.email === ADMIN_EMAIL) { location.replace(PAGINA_PRINCIPAL); return; }
+      try {
+        const snap = await getDoc(doc(db, "usuarios", user.uid));
+        if (snap.exists()) { location.replace(PAGINA_PRINCIPAL); return; }
+        $("nombre").value = user.displayName || "";
+        $("correo").value = user.email || "";
+        mostrar("vistaRegistro");
+      } catch (e) {
+        console.error(e);
+        mostrar("vistaBienvenida");
+        $("msgLogin").textContent = "No pudimos cargar su perfil (" + (e.code || e.message) + "). Intente de nuevo.";
+      }
+    });
+
+    const aviso = t => { $("msgLogin").textContent = t; };
+
+    $("btnGoogle").addEventListener("click", async () => {
+      aviso("Abriendo Google…");
+      $("btnGoogle").disabled = true;
+      const espera = setTimeout(() => {
+        $("btnGoogle").disabled = false;
+        aviso("Google está tardando. Desactive los Escudos de Brave para este sitio (ícono del león) o ábrala en Chrome, y toque el botón otra vez.");
+      }, 20000);
+      const proveedor = new GoogleAuthProvider();
+      try {
+        await signInWithPopup(auth, proveedor);
+        aviso("");
+      } catch (e) {
+        console.error(e);
+        if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment"].includes(e.code) && FA.signInWithRedirect) {
+          aviso("Redirigiendo a Google…");
+          try { await FA.signInWithRedirect(auth, proveedor); return; } catch (e2) { e = e2; }
+        }
+        const textos = {
+          "auth/popup-closed-by-user": "Cerró la ventana de Google antes de terminar. Toque el botón para intentar de nuevo.",
+          "auth/unauthorized-domain": "Este dominio no está autorizado en Firebase Authentication.",
+          "auth/network-request-failed": "Falla de conexión. Revise su internet o los Escudos de Brave."
+        };
+        aviso(textos[e.code] || ("No pudimos iniciar sesión con Google (" + (e.code || e.message) + ")."));
+      } finally {
+        clearTimeout(espera);
+        $("btnGoogle").disabled = false;
+      }
+    });
+
+    if (FA.getRedirectResult) {
+      FA.getRedirectResult(auth).catch(e => aviso("No pudimos iniciar sesión con Google (" + (e.code || e.message) + ")."));
+    }
+
+    $("formRegistro").addEventListener("submit", async ev => {
+      ev.preventDefault();
+      $("msgForm").textContent = "";
+      const datos = {
+        nombre: $("nombre").value.trim(),
+        telefono: $("telefono").value.trim(),
+        correo: $("correo").value.trim(),
+        direccion: $("direccion").value.trim(),
+        red: $("red").value.trim()
+      };
+      if (!datos.nombre || !datos.telefono || !datos.correo || !datos.direccion) {
+        $("msgForm").textContent = "Complete nombre, teléfono, correo y dirección.";
+        return;
+      }
+      if (!/^\S+@\S+\.\S+$/.test(datos.correo)) {
+        $("msgForm").textContent = "El correo no parece válido. Revíselo.";
+        return;
+      }
+      $("btnGuardar").disabled = true;
+      try {
+        await setDoc(doc(db, "usuarios", usuario.uid), { ...datos, email: datos.correo, rol: "cliente", uid: usuario.uid, creado: serverTimestamp() });
+        location.replace(PAGINA_PRINCIPAL);
+      } catch (e) {
+        console.error(e);
+        $("msgForm").textContent = "No se pudo guardar. Revise su conexión e intente de nuevo.";
+        $("btnGuardar").disabled = false;
+      }
+    });
+  </script>
 </body>
 </html>

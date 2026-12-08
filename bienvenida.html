@@ -75,6 +75,7 @@ input:focus{border-color:var(--petroleo)}
 
     <button id="btnGoogle" class="btn btn-google" type="button">Continuar con Google</button>
     <p class="msg" id="msgLogin" role="alert"></p>
+    <p style="text-align:center;margin-top:18px"><a href="index.html" style="color:var(--petroleo);font-weight:600">Ya tengo cuenta con correo y contraseña</a></p>
   </section>
 
   <!-- Registro básico: se muestra tras entrar con Google si aún no hay datos guardados -->
@@ -117,12 +118,13 @@ const firebaseConfig = {
 
 /* 2) Página a la que va el cliente cuando ya está registrado. */
 const PAGINA_PRINCIPAL = "index.html";
+const ADMIN_EMAIL = "luiscarlos0528@gmail.com";
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged }
-  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp }
-  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);   // la sesión queda guardada en el dispositivo: el cliente no vuelve a iniciar sesión
@@ -138,8 +140,9 @@ let usuario = null;
 onAuthStateChanged(auth, async user => {
   usuario = user;
   if (!user) { mostrar("vistaBienvenida"); return; }
+  if (user.email === ADMIN_EMAIL) { location.replace(PAGINA_PRINCIPAL); return; }
   try {
-    const snap = await getDoc(doc(db, "clientes", user.uid));
+    const snap = await getDoc(doc(db, "usuarios", user.uid));
     if (snap.exists()) { location.replace(PAGINA_PRINCIPAL); return; }
     $("nombre").value = user.displayName || "";
     $("correo").value = user.email || "";
@@ -186,7 +189,7 @@ $("formRegistro").addEventListener("submit", async ev => {
   }
   $("btnGuardar").disabled = true;
   try {
-    await setDoc(doc(db, "clientes", usuario.uid), { ...datos, uid: usuario.uid, creado: serverTimestamp() });
+    await setDoc(doc(db, "usuarios", usuario.uid), { ...datos, email: datos.correo, rol: "cliente", uid: usuario.uid, creado: serverTimestamp() });
     location.replace(PAGINA_PRINCIPAL);
   } catch (e) {
     console.error(e);

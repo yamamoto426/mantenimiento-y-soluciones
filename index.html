@@ -9,19 +9,56 @@
   <link rel="apple-touch-icon" href="./icon-512.png">
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #0F2544; color: #fff; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
-    .card { background: #fff; color: #0F2544; width: 100%; max-width: 420px; border-radius: 16px; padding: 28px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+    body { margin: 0; background: #0F2544; color: #fff; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 20px; }
+    .card { background: #fff; color: #0F2544; width: 100%; max-width: 420px; border-radius: 16px; padding: 28px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); margin: auto 0; }
     .header { text-align: center; margin-bottom: 24px; }
     .header img { width: 72px; height: 72px; border-radius: 16px; }
     .header h1 { font-size: 1.4rem; margin: 12px 0 4px; }
     .header p { color: #64748b; font-size: 0.9rem; margin: 0; }
     input, textarea, select { width: 100%; padding: 12px; margin-bottom: 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 1rem; }
+    label.campo { display: block; font-size: 0.85rem; color: #475569; margin-bottom: 4px; }
     button { width: 100%; padding: 13px; background: #FF6600; color: #fff; border: none; border-radius: 10px; font-size: 1rem; font-weight: bold; cursor: pointer; }
     button.secondary { background: #0F2544; margin-top: 8px; }
     button.link-btn { background: transparent; color: #0F2544; font-weight: normal; text-decoration: underline; margin-top: 8px; padding: 6px; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #FF6600; outline-offset: 2px; }
     .hidden { display: none; }
     .msg { font-size: 0.85rem; color: #dc2626; text-align: center; margin-bottom: 10px; }
     .badge { display: inline-block; background: #e2e8f0; padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; margin-bottom: 16px; }
+
+    /* Ventanas del cliente */
+    .tabs { display: flex; gap: 4px; margin: 4px 0 16px; background: #e2e8f0; padding: 4px; border-radius: 12px; }
+    .tabs button { background: transparent; color: #0F2544; padding: 10px 4px; font-size: 0.82rem; border-radius: 9px; }
+    .tabs button.active { background: #0F2544; color: #fff; }
+    .sec-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; margin: 18px 0 8px; font-weight: 700; }
+    .svc { border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+    .svc-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+    .svc h3 { margin: 0; font-size: 1rem; }
+    .svc small { color: #64748b; }
+    .svc p { margin: 8px 0 0; font-size: 0.9rem; color: #334155; overflow-wrap: anywhere; }
+    .estado { font-size: 0.75rem; font-weight: 700; background: #ffedd5; color: #9a3412; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
+    .estado.fin { background: #dcfce7; color: #166534; }
+    .estado.can { background: #fee2e2; color: #991b1b; }
+    .pasos { display: flex; margin: 14px 0 6px; }
+    .paso { flex: 1; text-align: center; font-size: 0.68rem; color: #64748b; position: relative; }
+    .paso::before { content: ""; display: block; width: 14px; height: 14px; border-radius: 50%; background: #cbd5e1; margin: 0 auto 4px; position: relative; z-index: 1; }
+    .paso::after { content: ""; position: absolute; top: 6px; left: -50%; width: 100%; height: 2px; background: #cbd5e1; }
+    .paso:first-child::after { display: none; }
+    .paso.ok { color: #0F2544; font-weight: 600; }
+    .paso.ok::before, .paso.ok::after { background: #FF6600; }
+    .tec { font-size: 0.88rem; margin-top: 10px; color: #334155; line-height: 1.5; }
+    .vacio { text-align: center; color: #64748b; padding: 24px 8px; font-size: 0.92rem; }
+
+    /* Estrellas */
+    .stars span { color: #cbd5e1; font-size: 1.05rem; }
+    .stars span.on { color: #FF6600; }
+    .sin-cal { color: #64748b; font-size: 0.85rem; }
+    .calificar { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #cbd5e1; font-size: 0.9rem; }
+    .estrellas-input { display: flex; gap: 2px; margin-top: 4px; }
+    .estrella { width: auto; min-width: 44px; min-height: 44px; padding: 0; background: transparent; color: #cbd5e1; font-size: 1.9rem; line-height: 1; }
+    .estrella:hover, .estrella:focus-visible { color: #FF6600; }
+    .estrella:disabled { opacity: 0.5; cursor: wait; }
+    .tecnico-fila { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .tecnico-fila strong { font-size: 1rem; }
   </style>
 </head>
 <body>
@@ -47,19 +84,44 @@
     <div id="client-panel" class="hidden">
       <span class="badge">Portal de Clientes</span>
       <h2 id="welcome-user" style="margin-top:0; font-size:1.2rem;">Hola</h2>
-      <p style="font-size:0.9rem; color:#475569;">Solicita un servicio técnico o de mantenimiento:</p>
-      <select id="servicio-tipo">
-        <option value="Plomería">Plomería</option>
-        <option value="Electricidad">Electricidad</option>
-        <option value="Aires acondicionados">Aires acondicionados</option>
-        <option value="Instalaciones">Instalaciones</option>
-        <option value="Carpintería">Carpintería</option>
-        <option value="Lavado de muebles">Lavado de muebles</option>
-        <option value="Tapicería">Tapicería</option>
-        <option value="Jardinería">Jardinería</option>
-      </select>
-      <textarea id="servicio-desc" rows="3" placeholder="Describe brevemente lo que necesitas y tu dirección..."></textarea>
-      <button id="btn-solicitar">Enviar Solicitud</button>
+
+      <div class="tabs" role="tablist">
+        <button type="button" id="tab-servicios" class="active" role="tab" aria-selected="true">Mis servicios</button>
+        <button type="button" id="tab-nuevo" role="tab" aria-selected="false">Pedir servicio</button>
+        <button type="button" id="tab-tecnicos" role="tab" aria-selected="false">Técnicos</button>
+      </div>
+
+      <!-- Ventana 1: mis servicios -->
+      <div id="vista-servicios">
+        <div id="lista-msg" class="msg"></div>
+        <div id="lista-servicios"><p class="vacio">Cargando sus servicios…</p></div>
+      </div>
+
+      <!-- Ventana 2: pedir servicio -->
+      <div id="vista-nuevo" class="hidden">
+        <p style="font-size:0.9rem; color:#475569; margin-top:0;">Solicita un servicio técnico o de mantenimiento:</p>
+        <select id="servicio-tipo" aria-label="Tipo de servicio">
+          <option value="Plomería">Plomería</option>
+          <option value="Electricidad">Electricidad</option>
+          <option value="Aires acondicionados">Aires acondicionados</option>
+          <option value="Instalaciones">Instalaciones</option>
+          <option value="Carpintería">Carpintería</option>
+          <option value="Lavado de muebles">Lavado de muebles</option>
+          <option value="Tapicería">Tapicería</option>
+          <option value="Jardinería">Jardinería</option>
+        </select>
+        <textarea id="servicio-desc" rows="3" placeholder="Describe brevemente lo que necesitas y tu dirección..."></textarea>
+        <label class="campo" for="servicio-fecha">Fecha preferida (opcional)</label>
+        <input type="date" id="servicio-fecha">
+        <button id="btn-solicitar">Enviar Solicitud</button>
+      </div>
+
+      <!-- Ventana 3: técnicos -->
+      <div id="vista-tecnicos" class="hidden">
+        <div id="tec-msg" class="msg"></div>
+        <div id="lista-tecnicos"><p class="vacio">Cargando técnicos…</p></div>
+      </div>
+
       <button id="btn-logout" class="secondary">Cerrar Sesión</button>
     </div>
   </div>
@@ -67,7 +129,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, addDoc, query, where, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBbT0OJaSRvLExVj1922tkxAbxl_f-IE4s",
@@ -83,11 +145,14 @@
     const db = getFirestore(app);
     const ADMIN_EMAIL = "luiscarlos0528@gmail.com";
 
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
     let isRegister = false;
-    const errorMsg = document.getElementById("error-msg");
-    const nombreInput = document.getElementById("nombre");
-    const btnSubmit = document.getElementById("btn-submit");
-    const btnToggle = document.getElementById("btn-toggle");
+    const errorMsg = $("error-msg");
+    const nombreInput = $("nombre");
+    const btnSubmit = $("btn-submit");
+    const btnToggle = $("btn-toggle");
 
     btnToggle.onclick = () => {
       isRegister = !isRegister;
@@ -98,8 +163,8 @@
     };
 
     btnSubmit.onclick = async () => {
-      const email = document.getElementById("email").value.trim();
-      const pass = document.getElementById("password").value;
+      const email = $("email").value.trim();
+      const pass = $("password").value;
       const nombre = nombreInput.value.trim();
       errorMsg.textContent = "";
 
@@ -118,10 +183,179 @@
       }
     };
 
+    /* ---------- Ventanas del cliente ---------- */
+    const VISTAS = ["servicios", "nuevo", "tecnicos"];
+    function verVista(cual) {
+      VISTAS.forEach(v => {
+        const activa = v === cual;
+        $("vista-" + v).classList.toggle("hidden", !activa);
+        $("tab-" + v).classList.toggle("active", activa);
+        $("tab-" + v).setAttribute("aria-selected", activa);
+      });
+    }
+    VISTAS.forEach(v => { $("tab-" + v).onclick = () => verVista(v); });
+
+    /* ---------- Estrellas ---------- */
+    function estrellasFijas(n) {
+      const llenas = Math.round(n);
+      return [1, 2, 3, 4, 5].map(i => `<span class="${i <= llenas ? "on" : ""}">★</span>`).join("");
+    }
+    function estrellas(promedio, total) {
+      if (!total) return `<span class="sin-cal">Sin calificaciones aún</span>`;
+      return `<span class="stars" role="img" aria-label="${promedio.toFixed(1)} de 5 estrellas">${estrellasFijas(promedio)}</span> <small>${promedio.toFixed(1)} (${total})</small>`;
+    }
+
+    /* ---------- Mis servicios ---------- */
+    const ETAPAS = ["Recibida", "Técnico asignado", "En proceso", "Finalizada"];
+    let solicitudes = [];
+    let tecnicos = {};
+
+    // Estados reales de la app: pendiente, en_proceso, completada.
+    function etapa(estado, tieneTecnico) {
+      const e = String(estado || "").toLowerCase();
+      if (/cancel|rechaz/.test(e)) return -1;
+      if (/complet|finaliz|termin|cerrad|realizad/.test(e)) return 3;
+      if (/proceso|curso|ejecuci|iniciad|trabaj/.test(e)) return 2;
+      if (/asign|acept/.test(e) || tieneTecnico) return 1;
+      return 0;
+    }
+
+    function fechaCorta(iso) {
+      const p = String(iso || "").split("-");
+      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : "";
+    }
+    function fechaCreado(ts) {
+      const d = ts && ts.toDate ? ts.toDate() : null;
+      return d ? d.toLocaleDateString("es", { day: "2-digit", month: "short", year: "numeric" }) : "Ahora";
+    }
+    function hoyISO() {
+      const d = new Date();
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+
+    function tarjeta(s) {
+      const n = etapa(s.estado, !!s.contratistaId);
+      const nombreTec = s.contratistaNombre && s.contratistaNombre !== "Sin asignar" ? s.contratistaNombre : "";
+      const t = s.contratistaId ? tecnicos[s.contratistaId] : null;
+      const clase = n === 3 ? "fin" : n === -1 ? "can" : "";
+      const estadoTxt = String(s.estado || "pendiente").replace("_", " ");
+      const pasos = n >= 0
+        ? `<div class="pasos" aria-label="Avance del servicio">${ETAPAS.map((x, i) => `<div class="paso ${i <= n ? "ok" : ""}">${x}</div>`).join("")}</div>`
+        : "";
+      const fechaPref = s.fechaPreferida ? ` · Para el ${fechaCorta(s.fechaPreferida)}` : "";
+      const tec = nombreTec
+        ? `<div class="tec">Técnico: <strong>${esc(nombreTec)}</strong>${t ? "<br>" + estrellas(Number(t.promedio) || 0, Number(t.total) || 0) : ""}</div>`
+        : `<div class="tec">Aún sin técnico. Aquí lo verá cuando se le asigne uno.</div>`;
+
+      let cal = "";
+      if (n === 3 && s.contratistaId) {
+        cal = typeof s.calificacion === "number"
+          ? `<div class="tec">Su calificación: <span class="stars">${estrellasFijas(s.calificacion)}</span></div>`
+          : `<div class="calificar">¿Cómo le fue con el servicio?
+               <div class="estrellas-input">${[1, 2, 3, 4, 5].map(i =>
+                 `<button type="button" class="estrella" data-id="${esc(s.id)}" data-n="${i}" aria-label="${i} ${i === 1 ? "estrella" : "estrellas"}">★</button>`).join("")}</div>
+             </div>`;
+      }
+
+      return `<div class="svc">
+        <div class="svc-top">
+          <div><h3>${esc(s.tipo)}</h3><small>Pedido el ${fechaCreado(s.creado)}${esc(fechaPref)}</small></div>
+          <span class="estado ${clase}">${esc(estadoTxt.charAt(0).toUpperCase() + estadoTxt.slice(1))}</span>
+        </div>
+        <p>${esc(s.descripcion)}</p>
+        ${pasos}
+        ${tec}
+        ${cal}
+      </div>`;
+    }
+
+    function renderServicios() {
+      const lista = solicitudes.slice();
+      const hoy = hoyISO();
+      lista.sort((a, b) => ((b.creado && b.creado.seconds) || 9e12) - ((a.creado && a.creado.seconds) || 9e12));
+      const activo = s => { const n = etapa(s.estado, !!s.contratistaId); return n >= 0 && n < 3; };
+      const programados = lista.filter(s => activo(s) && s.fechaPreferida && s.fechaPreferida > hoy);
+      const enCurso = lista.filter(s => activo(s) && !(s.fechaPreferida && s.fechaPreferida > hoy));
+      const historial = lista.filter(s => !activo(s));
+
+      const bloque = (titulo, arr) => arr.length ? `<div class="sec-title">${titulo} (${arr.length})</div>${arr.map(tarjeta).join("")}` : "";
+      const html = bloque("En curso", enCurso) + bloque("Programados", programados) + bloque("Historial", historial);
+      $("lista-servicios").innerHTML = html || `<p class="vacio">Todavía no ha pedido ningún servicio.<br>Toque «Pedir servicio» para empezar.</p>`;
+    }
+
+    // Calificar un servicio terminado
+    $("lista-servicios").addEventListener("click", async ev => {
+      const b = ev.target.closest(".estrella");
+      if (!b) return;
+      b.parentElement.querySelectorAll("button").forEach(x => { x.disabled = true; });
+      try {
+        await updateDoc(doc(db, "solicitudes", b.dataset.id), { calificacion: Number(b.dataset.n) });
+      } catch (e) {
+        console.error(e);
+        alert("No pudimos guardar su calificación (" + (e.code || e.message) + ").");
+        b.parentElement.querySelectorAll("button").forEach(x => { x.disabled = false; });
+      }
+    });
+
+    /* ---------- Técnicos ---------- */
+    function renderTecnicos() {
+      const arr = Object.entries(tecnicos).map(([id, t]) => ({ id, ...t }))
+        .sort((a, b) => (Number(b.disponible) - Number(a.disponible)) || ((b.promedio || 0) - (a.promedio || 0)));
+      $("lista-tecnicos").innerHTML = arr.length
+        ? arr.map(t => `<div class="svc">
+            <div class="tecnico-fila">
+              <strong>${esc(t.nombre)}</strong>
+              <span class="estado ${t.disponible ? "fin" : ""}">${t.disponible ? "Disponible" : "Ocupado ahora"}</span>
+            </div>
+            <div class="tec">${estrellas(Number(t.promedio) || 0, Number(t.total) || 0)}</div>
+          </div>`).join("")
+        : `<p class="vacio">Todavía no hay técnicos publicados.</p>`;
+    }
+
+    /* ---------- Escuchas en tiempo real ---------- */
+    let cancelarServicios = null;
+    let cancelarTecnicos = null;
+    function detenerEscuchas() {
+      if (cancelarServicios) { cancelarServicios(); cancelarServicios = null; }
+      if (cancelarTecnicos) { cancelarTecnicos(); cancelarTecnicos = null; }
+    }
+
+    function escuchar(uid) {
+      detenerEscuchas();
+      $("lista-msg").textContent = "";
+      $("tec-msg").textContent = "";
+
+      cancelarServicios = onSnapshot(
+        query(collection(db, "solicitudes"), where("clienteId", "==", uid)),
+        snap => { solicitudes = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderServicios(); },
+        err => {
+          console.error(err);
+          $("lista-servicios").innerHTML = "";
+          $("lista-msg").textContent = "No pudimos cargar sus servicios (" + (err.code || err.message) + ").";
+        }
+      );
+
+      cancelarTecnicos = onSnapshot(
+        query(collection(db, "tecnicos"), where("activo", "==", true)),
+        snap => {
+          tecnicos = {};
+          snap.forEach(d => { tecnicos[d.id] = d.data(); });
+          renderTecnicos();
+          renderServicios();
+        },
+        err => {
+          console.error(err);
+          $("lista-tecnicos").innerHTML = "";
+          $("tec-msg").textContent = "No pudimos cargar los técnicos (" + (err.code || err.message) + ").";
+        }
+      );
+    }
+
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
-        document.getElementById("auth-section").classList.remove("hidden");
-        document.getElementById("client-panel").classList.add("hidden");
+        detenerEscuchas();
+        $("auth-section").classList.remove("hidden");
+        $("client-panel").classList.add("hidden");
         return;
       }
 
@@ -136,36 +370,42 @@
         return;
       }
 
-      document.getElementById("auth-section").classList.add("hidden");
-      document.getElementById("client-panel").classList.remove("hidden");
-      document.getElementById("welcome-user").textContent = "Hola, " + (snap.exists() ? snap.data().nombre : user.email);
+      $("auth-section").classList.add("hidden");
+      $("client-panel").classList.remove("hidden");
+      $("welcome-user").textContent = "Hola, " + (snap.exists() ? snap.data().nombre : user.email);
+      $("servicio-fecha").min = hoyISO();
+      verVista("servicios");
+      escuchar(user.uid);
     });
 
-    document.getElementById("btn-solicitar").onclick = async () => {
-      const tipo = document.getElementById("servicio-tipo").value;
-      const desc = document.getElementById("servicio-desc").value.trim();
+    $("btn-solicitar").onclick = async () => {
+      const tipo = $("servicio-tipo").value;
+      const desc = $("servicio-desc").value.trim();
+      const fecha = $("servicio-fecha").value;
       if (!desc) return alert("Describe tu solicitud.");
 
       try {
         await addDoc(collection(db, "solicitudes"), {
           clienteId: auth.currentUser.uid,
           clienteEmail: auth.currentUser.email,
-          clienteNombre: document.getElementById("welcome-user").textContent.replace("Hola, ", ""),
+          clienteNombre: $("welcome-user").textContent.replace("Hola, ", ""),
           tipo: tipo,
           descripcion: desc,
+          fechaPreferida: fecha || "",
           estado: "pendiente",
           contratistaId: "",
           contratistaNombre: "Sin asignar",
           creado: serverTimestamp()
         });
-        alert("¡Solicitud enviada con éxito! Pronto un técnico atenderá tu requerimiento.");
-        document.getElementById("servicio-desc").value = "";
+        $("servicio-desc").value = "";
+        $("servicio-fecha").value = "";
+        verVista("servicios");
       } catch (e) {
         alert("Error al enviar la solicitud: " + e.message);
       }
     };
 
-    document.getElementById("btn-logout").onclick = () => signOut(auth);
+    $("btn-logout").onclick = () => signOut(auth);
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js");

@@ -8,20 +8,36 @@
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #0f172a; color: #fff; padding: 16px; display: flex; justify-content: center; }
-    .container { background: #fff; color: #0F2544; width: 100%; max-width: 650px; border-radius: 16px; padding: 22px; }
+    .container { background: #fff; color: #0F2544; width: 100%; max-width: 650px; border-radius: 16px; padding: 22px; align-self: flex-start; }
     .badge { background: #dc2626; color: #fff; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; }
-    .tabs { display: flex; gap: 8px; margin: 16px 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
-    .tab-btn { background: #e2e8f0; color: #0F2544; border: none; padding: 10px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; flex: 1; }
+    .tabs { display: flex; gap: 6px; margin: 16px 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+    .tab-btn { background: #e2e8f0; color: #0F2544; border: none; padding: 10px 6px; border-radius: 8px; font-weight: bold; cursor: pointer; flex: 1; font-size: 0.9rem; }
     .tab-btn.active { background: #0F2544; color: #fff; }
-    input, select { width: 100%; padding: 10px; margin-bottom: 10px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; }
+    input, select, textarea { width: 100%; padding: 10px; margin-bottom: 10px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; }
+    textarea { resize: vertical; }
     button.action { padding: 10px 14px; background: #0F2544; color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
     button.orange { background: #FF6600; }
+    button.red { background: #dc2626; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid #FF6600; outline-offset: 2px; }
     .card-item { border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px; margin-bottom: 12px; background: #f8fafc; }
     .status { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; }
     .st-pendiente { background: #fef08a; color: #854d0e; }
     .st-en_proceso { background: #bae6fd; color: #075985; }
     .st-completada { background: #bbf7d0; color: #166534; }
+    .st-cancelada { background: #fecaca; color: #991b1b; }
     .hidden { display: none; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .chip { background: #e2e8f0; color: #0F2544; border: none; border-radius: 20px; padding: 7px 12px; font-size: 0.82rem; font-weight: bold; cursor: pointer; }
+    .chip.active { background: #FF6600; color: #fff; }
+    .fila { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .fila select { margin: 0; flex: 1; min-width: 130px; }
+    .suave { color: #475569; font-size: 0.85rem; }
+    details { margin-top: 12px; border-top: 1px dashed #cbd5e1; padding-top: 10px; }
+    summary { cursor: pointer; font-weight: bold; font-size: 0.9rem; padding: 6px 0; }
+    label.campo { display: block; font-size: 0.8rem; color: #475569; margin-bottom: 3px; }
+    .estrellas { color: #FF6600; letter-spacing: 1px; }
+    #toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: #0F2544; color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 0.9rem; opacity: 0; pointer-events: none; transition: opacity 0.2s; max-width: 90%; text-align: center; z-index: 10; }
+    #toast.visible { opacity: 1; }
   </style>
 </head>
 <body>
@@ -35,35 +51,46 @@
 
     <!-- Login Admin -->
     <div id="admin-login" style="margin-top:16px;">
-      <input type="email" id="email" placeholder="Correo de administrador">
-      <input type="password" id="password" placeholder="Contraseña">
+      <input type="email" id="email" placeholder="Correo de administrador" autocomplete="username">
+      <input type="password" id="password" placeholder="Contraseña" autocomplete="current-password">
       <button id="btn-login" class="action" style="width:100%;">Entrar como Administrador</button>
+      <button id="btn-reset" type="button" style="background:none; border:none; color:#0F2544; text-decoration:underline; cursor:pointer; margin-top:10px; font-size:0.85rem;">Olvidé mi contraseña</button>
       <p id="err" style="color:#dc2626; font-size:0.85rem;"></p>
     </div>
 
     <!-- Panel Principal -->
     <div id="admin-panel" class="hidden">
-      <div class="tabs">
-        <button id="tab-sol" class="tab-btn active">Solicitudes</button>
-        <button id="tab-usr" class="tab-btn">Usuarios y Roles</button>
+      <div class="tabs" role="tablist">
+        <button id="tab-sol" class="tab-btn active" role="tab">Solicitudes</button>
+        <button id="tab-cli" class="tab-btn" role="tab">Clientes</button>
+        <button id="tab-tec" class="tab-btn" role="tab">Técnicos</button>
       </div>
 
-      <!-- Sección Solicitudes -->
+      <!-- Solicitudes -->
       <div id="sec-solicitudes">
+        <div id="resumen" class="chips"></div>
+        <input type="search" id="buscar" placeholder="Buscar por cliente, servicio o técnico…" aria-label="Buscar solicitudes">
         <div id="solicitudes-list">Cargando solicitudes...</div>
       </div>
 
-      <!-- Sección Usuarios -->
-      <div id="sec-usuarios" class="hidden">
-        <div id="users-list">Cargando usuarios...</div>
+      <!-- Clientes -->
+      <div id="sec-clientes" class="hidden">
+        <div id="clientes-list">Cargando clientes...</div>
+      </div>
+
+      <!-- Técnicos -->
+      <div id="sec-tecnicos" class="hidden">
+        <div id="tecnicos-list">Cargando técnicos...</div>
       </div>
     </div>
   </div>
 
+  <div id="toast" role="status" aria-live="polite"></div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-    import { getFirestore, collection, getDocs, doc, updateDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+    import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import { getFirestore, collection, doc, updateDoc, setDoc, deleteDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBbT0OJaSRvLExVj1922tkxAbxl_f-IE4s",
@@ -79,160 +106,396 @@
     const db = getFirestore(app);
     const ADMIN_EMAIL = "luiscarlos0528@gmail.com";
 
-    let listaContratistas = [];
+    const $ = id => document.getElementById(id);
+    // Escapa texto escrito por usuarios antes de mostrarlo en la página
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-    // Navegación de pestañas
-    const tabSol = document.getElementById("tab-sol");
-    const tabUsr = document.getElementById("tab-usr");
-    const secSol = document.getElementById("sec-solicitudes");
-    const secUsr = document.getElementById("sec-usuarios");
+    const SERVICIOS = ["Plomería", "Electricidad", "Aires acondicionados", "Instalaciones", "Carpintería", "Lavado de muebles", "Tapicería", "Jardinería"];
+    const ESTADOS = [["pendiente", "Pendiente"], ["en_proceso", "En proceso"], ["completada", "Completada"], ["cancelada", "Cancelada"]];
 
-    tabSol.onclick = () => {
-      tabSol.classList.add("active"); tabUsr.classList.remove("active");
-      secSol.classList.remove("hidden"); secUsr.classList.add("hidden");
-    };
-    tabUsr.onclick = () => {
-      tabUsr.classList.add("active"); tabSol.classList.remove("active");
-      secUsr.classList.remove("hidden"); secSol.classList.add("hidden");
-    };
+    let usuarios = [];
+    let solicitudes = [];
+    let usuariosListos = false;
+    let solicitudesListas = false;
+    let filtroEstado = "todas";
+    let busqueda = "";
+    let detener = [];
+    const ultimoSync = new Map();
 
-    document.getElementById("btn-login").onclick = async () => {
-      const email = document.getElementById("email").value.trim();
-      const pass = document.getElementById("password").value;
+    const fmtFecha = ts => ts && ts.toDate ? ts.toDate().toLocaleDateString("es", { day: "2-digit", month: "short", year: "numeric" }) : "Ahora";
+    const fmtISO = iso => { const p = String(iso || "").split("-"); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : ""; };
+    const estrellasTxt = n => "★".repeat(Math.round(n)) + "☆".repeat(5 - Math.round(n));
+
+    let timerToast;
+    function aviso(texto) {
+      const t = $("toast");
+      t.textContent = texto;
+      t.classList.add("visible");
+      clearTimeout(timerToast);
+      timerToast = setTimeout(() => t.classList.remove("visible"), 2600);
+    }
+    const falla = (e) => alert("No se pudo guardar: " + (e.code || e.message));
+
+    /* ---------- Pestañas ---------- */
+    const TABS = { sol: "sec-solicitudes", cli: "sec-clientes", tec: "sec-tecnicos" };
+    function verTab(k) {
+      Object.keys(TABS).forEach(t => {
+        $("tab-" + t).classList.toggle("active", t === k);
+        $(TABS[t]).classList.toggle("hidden", t !== k);
+      });
+    }
+    Object.keys(TABS).forEach(t => { $("tab-" + t).onclick = () => verTab(t); });
+
+    /* ---------- Acceso ---------- */
+    $("btn-login").onclick = async () => {
+      const email = $("email").value.trim();
+      const pass = $("password").value;
+      $("err").style.color = "#dc2626";
       try {
         await signInWithEmailAndPassword(auth, email, pass);
       } catch (e) {
-        document.getElementById("err").textContent = "Error al iniciar sesión.";
+        $("err").textContent = "Error al iniciar sesión.";
+      }
+    };
+
+    $("btn-reset").onclick = async () => {
+      const email = $("email").value.trim();
+      if (!email) { $("err").style.color = "#dc2626"; $("err").textContent = "Escriba su correo arriba y toque esta opción otra vez."; return; }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        $("err").style.color = "#166534";
+        $("err").textContent = "Le enviamos un correo para cambiar la contraseña.";
+      } catch (e) {
+        $("err").style.color = "#dc2626";
+        $("err").textContent = "No pudimos enviar el correo (" + (e.code || e.message) + ").";
       }
     };
 
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
-        document.getElementById("admin-login").classList.remove("hidden");
-        document.getElementById("admin-panel").classList.add("hidden");
-        document.getElementById("btn-logout").classList.add("hidden");
+        detener.forEach(f => f()); detener = [];
+        usuariosListos = solicitudesListas = false;
+        $("admin-login").classList.remove("hidden");
+        $("admin-panel").classList.add("hidden");
+        $("btn-logout").classList.add("hidden");
         return;
       }
 
       if (user.email !== ADMIN_EMAIL) {
         await signOut(auth);
-        document.getElementById("err").textContent = "Acceso denegado. Solo el administrador puede entrar aquí.";
+        $("err").style.color = "#dc2626";
+        $("err").textContent = "Acceso denegado. Solo el administrador puede entrar aquí.";
         return;
       }
 
-      document.getElementById("admin-login").classList.add("hidden");
-      document.getElementById("admin-panel").classList.remove("hidden");
-      document.getElementById("btn-logout").classList.remove("hidden");
-      
-      await cargarUsuarios();
-      escucharSolicitudes();
+      $("admin-login").classList.add("hidden");
+      $("admin-panel").classList.remove("hidden");
+      $("btn-logout").classList.remove("hidden");
+      iniciarEscuchas();
     });
 
-    async function cargarUsuarios() {
-      const list = document.getElementById("users-list");
-      list.innerHTML = "";
-      listaContratistas = [];
-      const querySnapshot = await getDocs(collection(db, "usuarios"));
+    function iniciarEscuchas() {
+      detener.forEach(f => f()); detener = [];
+      const errorEscucha = (zona) => (e) => {
+        console.error(e);
+        $(zona).innerHTML = `<p style="color:#dc2626">No pudimos cargar los datos (${esc(e.code || e.message)}).</p>`;
+      };
 
-      if (querySnapshot.empty) {
-        list.innerHTML = "<p>Aún no hay usuarios registrados.</p>";
+      detener.push(onSnapshot(collection(db, "usuarios"), snap => {
+        usuarios = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        usuariosListos = true;
+        renderTodo();
+        sincronizarTecnicos();
+      }, errorEscucha("clientes-list")));
+
+      detener.push(onSnapshot(query(collection(db, "solicitudes"), orderBy("creado", "desc")), snap => {
+        solicitudes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        solicitudesListas = true;
+        renderTodo();
+        sincronizarTecnicos();
+      }, errorEscucha("solicitudes-list")));
+    }
+
+    /* ---------- Estadísticas y publicación de técnicos ---------- */
+    function stats(id) {
+      const suyas = solicitudes.filter(s => s.contratistaId === id);
+      const notas = suyas.map(s => s.calificacion).filter(n => typeof n === "number");
+      const total = notas.length;
+      const promedio = total ? Math.round(notas.reduce((a, b) => a + b, 0) / total * 10) / 10 : 0;
+      return {
+        total, promedio,
+        disponible: !suyas.some(s => s.estado === "en_proceso"),
+        activas: suyas.filter(s => s.estado === "pendiente" || s.estado === "en_proceso").length,
+        hechas: suyas.filter(s => s.estado === "completada").length
+      };
+    }
+
+    // Publica en "tecnicos" el resumen que ven los clientes (sin correo ni teléfono).
+    async function sincronizarTecnicos() {
+      if (!usuariosListos || !solicitudesListas) return;
+      for (const u of usuarios.filter(x => x.rol === "contratista")) {
+        const st = stats(u.id);
+        const datos = { nombre: u.nombre || "", activo: true, promedio: st.promedio, total: st.total, disponible: st.disponible };
+        const firma = JSON.stringify(datos);
+        if (ultimoSync.get(u.id) === firma) continue;
+        try {
+          await setDoc(doc(db, "tecnicos", u.id), datos);
+          ultimoSync.set(u.id, firma);
+        } catch (e) {
+          console.error("No se pudo publicar al técnico", u.id, e);
+        }
+      }
+    }
+
+    /* ---------- Dibujo de pantallas ---------- */
+    let renderPendiente = false;
+    function renderTodo() {
+      const a = document.activeElement;
+      if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest(".card-item")) {
+        renderPendiente = true;     // no interrumpir mientras se escribe en una ficha
         return;
       }
+      renderPendiente = false;
+      renderResumen();
+      renderSolicitudes();
+      renderClientes();
+      renderTecnicos();
+    }
+    document.addEventListener("focusout", () => { if (renderPendiente) setTimeout(renderTodo, 300); });
 
-      querySnapshot.forEach((docSnap) => {
-        const data = docSnap.data();
-        const esContratista = data.rol === "contratista";
-        if (esContratista) {
-          listaContratistas.push({ id: docSnap.id, nombre: data.nombre });
-        }
+    function pasaFiltro(s) {
+      if (filtroEstado === "sin_tecnico") {
+        if (s.contratistaId || s.estado === "completada" || s.estado === "cancelada") return false;
+      } else if (filtroEstado !== "todas" && (s.estado || "pendiente") !== filtroEstado) {
+        return false;
+      }
+      const q = busqueda.trim().toLowerCase();
+      if (!q) return true;
+      return [s.tipo, s.descripcion, s.clienteNombre, s.clienteEmail, s.contratistaNombre, s.estado]
+        .some(v => String(v || "").toLowerCase().includes(q));
+    }
 
+    function renderResumen() {
+      const cuenta = e => solicitudes.filter(s => (s.estado || "pendiente") === e).length;
+      const sinTec = solicitudes.filter(s => !s.contratistaId && s.estado !== "completada" && s.estado !== "cancelada").length;
+      const chips = [
+        ["todas", `Todas ${solicitudes.length}`],
+        ["pendiente", `Pendientes ${cuenta("pendiente")}`],
+        ["sin_tecnico", `Sin técnico ${sinTec}`],
+        ["en_proceso", `En proceso ${cuenta("en_proceso")}`],
+        ["completada", `Completadas ${cuenta("completada")}`],
+        ["cancelada", `Canceladas ${cuenta("cancelada")}`]
+      ];
+      $("resumen").innerHTML = chips.map(([k, t]) => `<button type="button" class="chip ${filtroEstado === k ? "active" : ""}" data-k="${k}">${t}</button>`).join("");
+      $("resumen").querySelectorAll(".chip").forEach(b => {
+        b.onclick = () => { filtroEstado = b.dataset.k; renderTodo(); };
+      });
+    }
+    $("buscar").addEventListener("input", e => { busqueda = e.target.value; renderSolicitudes(); });
+
+    function renderSolicitudes() {
+      const list = $("solicitudes-list");
+      list.innerHTML = "";
+      if (!solicitudes.length) { list.innerHTML = "<p>No hay solicitudes de servicio aún.</p>"; return; }
+      const items = solicitudes.filter(pasaFiltro);
+      if (!items.length) { list.innerHTML = "<p>Ninguna solicitud coincide con el filtro.</p>"; return; }
+
+      const tecnicos = usuarios.filter(u => u.rol === "contratista");
+
+      items.forEach(s => {
+        const estado = String(s.estado || "pendiente");
         const div = document.createElement("div");
         div.className = "card-item";
-        div.style.display = "flex";
-        div.style.justifyContent = "space-between";
-        div.style.alignItems = "center";
-        div.style.flexWrap = "wrap";
-        div.style.gap = "10px";
+
+        const idsTec = tecnicos.map(t => t.id);
+        let opcTec = `<option value="" data-nombre="Sin asignar">Sin asignar</option>`;
+        tecnicos.forEach(t => {
+          opcTec += `<option value="${esc(t.id)}" data-nombre="${esc(t.nombre)}" ${s.contratistaId === t.id ? "selected" : ""}>${esc(t.nombre)}</option>`;
+        });
+        if (s.contratistaId && !idsTec.includes(s.contratistaId)) {
+          opcTec += `<option value="${esc(s.contratistaId)}" data-nombre="${esc(s.contratistaNombre)}" selected>${esc(s.contratistaNombre)} (ya no es técnico)</option>`;
+        }
+        const opcEstado = ESTADOS.map(([v, t]) => `<option value="${v}" ${estado === v ? "selected" : ""}>${t}</option>`).join("");
+        const tipos = SERVICIOS.includes(s.tipo) || !s.tipo ? SERVICIOS : [...SERVICIOS, s.tipo];
+        const opcTipo = tipos.map(t => `<option value="${esc(t)}" ${s.tipo === t ? "selected" : ""}>${esc(t)}</option>`).join("");
+
+        const calif = typeof s.calificacion === "number"
+          ? `<br>Calificación del cliente: <span class="estrellas">${estrellasTxt(s.calificacion)}</span>` : "";
+        const pref = s.fechaPreferida ? ` · Para el ${fmtISO(s.fechaPreferida)}` : "";
 
         div.innerHTML = `
-          <div>
-            <strong>${data.nombre}</strong><br>
-            <small style="color:#64748b;">${data.email}</small><br>
-            <span style="font-size:0.8rem; font-weight:bold; color:${esContratista ? '#FF6600' : '#0F2544'};">
-              Rol: ${data.rol.toUpperCase()}
-            </span>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <strong style="color:#FF6600; font-size:1.05rem;">${esc(s.tipo)}</strong>
+            <span class="status st-${esc(estado)}">${esc(estado.replace("_", " "))}</span>
           </div>
-          <button class="action ${esContratista ? '' : 'orange'}">
-            ${esContratista ? 'Cambiar a Cliente' : 'Hacer Contratista'}
-          </button>
+          <p style="margin:6px 0; font-size:0.95rem; overflow-wrap:anywhere;">${esc(s.descripcion)}</p>
+          <small class="suave" style="display:block; margin-bottom:10px;">
+            Cliente: <strong>${esc(s.clienteNombre)}</strong> (${esc(s.clienteEmail)})<br>
+            Pedido el ${fmtFecha(s.creado)}${esc(pref)}<br>
+            Técnico: <strong>${esc(s.contratistaNombre || "Sin asignar")}</strong>${calif}
+          </small>
+          <div class="fila">
+            <select class="sel-tecnico" aria-label="Técnico asignado">${opcTec}</select>
+            <select class="sel-estado" aria-label="Estado">${opcEstado}</select>
+            <button class="action orange btn-guardar">Guardar</button>
+          </div>
+          <details>
+            <summary>Editar datos o eliminar</summary>
+            <label class="campo">Servicio</label>
+            <select class="ed-tipo">${opcTipo}</select>
+            <label class="campo">Descripción</label>
+            <textarea class="ed-desc" rows="3">${esc(s.descripcion)}</textarea>
+            <label class="campo">Fecha preferida</label>
+            <input type="date" class="ed-fecha" value="${esc(s.fechaPreferida || "")}">
+            <div class="fila">
+              <button class="action btn-datos">Guardar datos</button>
+              <button class="action red btn-eliminar">Eliminar solicitud</button>
+            </div>
+          </details>
         `;
 
-        div.querySelector("button").onclick = async () => {
-          const nuevoRol = esContratista ? "cliente" : "contratista";
-          await updateDoc(doc(db, "usuarios", docSnap.id), { rol: nuevoRol });
-          await cargarUsuarios();
+        div.querySelector(".btn-guardar").onclick = async () => {
+          const selT = div.querySelector(".sel-tecnico");
+          const cId = selT.value;
+          const cNombre = selT.options[selT.selectedIndex].dataset.nombre || "Sin asignar";
+          try {
+            await updateDoc(doc(db, "solicitudes", s.id), {
+              contratistaId: cId,
+              contratistaNombre: cNombre,
+              estado: div.querySelector(".sel-estado").value
+            });
+            aviso("Guardado: " + cNombre);
+          } catch (e) { falla(e); }
+        };
+
+        div.querySelector(".btn-datos").onclick = async () => {
+          const desc = div.querySelector(".ed-desc").value.trim();
+          if (!desc) return alert("La descripción no puede quedar vacía.");
+          try {
+            await updateDoc(doc(db, "solicitudes", s.id), {
+              tipo: div.querySelector(".ed-tipo").value,
+              descripcion: desc,
+              fechaPreferida: div.querySelector(".ed-fecha").value || ""
+            });
+            aviso("Datos actualizados");
+          } catch (e) { falla(e); }
+        };
+
+        div.querySelector(".btn-eliminar").onclick = async () => {
+          if (!confirm("¿Eliminar esta solicitud de " + (s.clienteNombre || "cliente") + "? No se puede deshacer.")) return;
+          try {
+            await deleteDoc(doc(db, "solicitudes", s.id));
+            aviso("Solicitud eliminada");
+          } catch (e) { falla(e); }
         };
 
         list.appendChild(div);
       });
     }
 
-    function escucharSolicitudes() {
-      const q = query(collection(db, "solicitudes"), orderBy("creado", "desc"));
-      onSnapshot(q, (snapshot) => {
-        const list = document.getElementById("solicitudes-list");
-        list.innerHTML = "";
+    function renderClientes() {
+      const list = $("clientes-list");
+      list.innerHTML = "";
+      const clientes = usuarios.filter(u => u.rol !== "contratista");
+      if (!clientes.length) { list.innerHTML = "<p>Aún no hay clientes registrados.</p>"; return; }
 
-        if (snapshot.empty) {
-          list.innerHTML = "<p>No hay solicitudes de servicio aún.</p>";
-          return;
-        }
-
-        snapshot.forEach((docSnap) => {
-          const sol = docSnap.data();
-          const div = document.createElement("div");
-          div.className = "card-item";
-
-          let opcionesContratistas = `<option value="">-- Seleccionar Contratista --</option>`;
-          listaContratistas.forEach(c => {
-            const sel = sol.contratistaId === c.id ? "selected" : "";
-            opcionesContratistas += `<option value="${c.id}" ${sel}>${c.nombre}</option>`;
-          });
-
-          div.innerHTML = `
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <strong style="color:#FF6600; font-size:1.05rem;">${sol.tipo}</strong>
-              <span class="status st-${sol.estado}">${sol.estado.replace("_", " ")}</span>
+      clientes.forEach(u => {
+        const esAdmin = u.email === ADMIN_EMAIL;
+        const cantidad = solicitudes.filter(s => s.clienteId === u.id).length;
+        const div = document.createElement("div");
+        div.className = "card-item";
+        div.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+            <div>
+              <strong>${esc(u.nombre)}</strong>${esAdmin ? ' <span class="status st-en_proceso">Administrador</span>' : ""}<br>
+              <small class="suave">${esc(u.email || u.correo)}</small><br>
+              <small class="suave">${u.telefono ? "Tel: " + esc(u.telefono) + "<br>" : ""}${u.direccion ? esc(u.direccion) + "<br>" : ""}${u.red ? "Red: " + esc(u.red) + "<br>" : ""}Servicios pedidos: <strong>${cantidad}</strong></small>
             </div>
-            <p style="margin:6px 0; font-size:0.95rem;">${sol.descripcion}</p>
-            <small style="color:#475569; display:block; margin-bottom:10px;">
-              Cliente: <strong>${sol.clienteNombre}</strong> (${sol.clienteEmail})
-            </small>
-            <div style="display:flex; gap:8px; align-items:center;">
-              <select class="sel-tecnico" style="margin:0; flex:1;">
-                ${opcionesContratistas}
-              </select>
-              <button class="action orange btn-asignar">Asignar</button>
-            </div>
-          `;
+            ${esAdmin ? "" : '<button class="action orange btn-rol">Hacer técnico</button>'}
+          </div>
+          <details>
+            <summary>Editar datos del cliente</summary>
+            <label class="campo">Nombre</label>
+            <input class="ed-nombre" value="${esc(u.nombre)}">
+            <label class="campo">Teléfono</label>
+            <input class="ed-tel" type="tel" value="${esc(u.telefono || "")}">
+            <label class="campo">Dirección</label>
+            <input class="ed-dir" value="${esc(u.direccion || "")}">
+            <label class="campo">Red social</label>
+            <input class="ed-red" value="${esc(u.red || "")}">
+            <button class="action btn-datos">Guardar datos</button>
+          </details>
+        `;
 
-          div.querySelector(".btn-asignar").onclick = async () => {
-            const select = div.querySelector(".sel-tecnico");
-            const cId = select.value;
-            const cNombre = cId ? select.options[select.selectedIndex].text : "Sin asignar";
-            await updateDoc(doc(db, "solicitudes", docSnap.id), {
-              contratistaId: cId,
-              contratistaNombre: cNombre
+        div.querySelector(".btn-datos").onclick = async () => {
+          const nombre = div.querySelector(".ed-nombre").value.trim();
+          if (!nombre) return alert("El nombre no puede quedar vacío.");
+          try {
+            await updateDoc(doc(db, "usuarios", u.id), {
+              nombre,
+              telefono: div.querySelector(".ed-tel").value.trim(),
+              direccion: div.querySelector(".ed-dir").value.trim(),
+              red: div.querySelector(".ed-red").value.trim()
             });
-            alert("Orden actualizada y asignada a: " + cNombre);
-          };
+            aviso("Cliente actualizado");
+          } catch (e) { falla(e); }
+        };
 
-          list.appendChild(div);
-        });
+        const btnRol = div.querySelector(".btn-rol");
+        if (btnRol) btnRol.onclick = async () => {
+          if (!confirm("¿Convertir a " + (u.nombre || "este usuario") + " en técnico?")) return;
+          try {
+            await updateDoc(doc(db, "usuarios", u.id), { rol: "contratista" });
+            ultimoSync.delete(u.id);
+            aviso("Ahora es técnico");
+          } catch (e) { falla(e); }
+        };
+
+        list.appendChild(div);
       });
     }
 
-    document.getElementById("btn-logout").onclick = () => signOut(auth);
+    function renderTecnicos() {
+      const list = $("tecnicos-list");
+      list.innerHTML = "";
+      const tecnicos = usuarios.filter(u => u.rol === "contratista");
+      if (!tecnicos.length) { list.innerHTML = "<p>Aún no hay técnicos. En la pestaña Clientes puede convertir a un usuario en técnico.</p>"; return; }
+
+      tecnicos.forEach(u => {
+        const st = stats(u.id);
+        const div = document.createElement("div");
+        div.className = "card-item";
+        div.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+            <div>
+              <strong>${esc(u.nombre)}</strong>
+              <span class="status ${st.disponible ? "st-completada" : "st-en_proceso"}">${st.disponible ? "Disponible" : "Ocupado"}</span><br>
+              <small class="suave">${esc(u.email)}</small><br>
+              <small class="suave">
+                ${st.total ? `<span class="estrellas">${estrellasTxt(st.promedio)}</span> ${st.promedio.toFixed(1)} (${st.total} calificaciones)` : "Sin calificaciones aún"}<br>
+                Órdenes activas: <strong>${st.activas}</strong> · Terminadas: <strong>${st.hechas}</strong>
+              </small>
+            </div>
+            <button class="action btn-rol">Pasar a cliente</button>
+          </div>
+        `;
+
+        div.querySelector(".btn-rol").onclick = async () => {
+          const aviso2 = st.activas ? ` Tiene ${st.activas} orden(es) activa(s) que seguirán asignadas a su nombre.` : "";
+          if (!confirm("¿Quitar el rol de técnico a " + (u.nombre || "este usuario") + "?" + aviso2)) return;
+          try {
+            await updateDoc(doc(db, "usuarios", u.id), { rol: "cliente" });
+            await setDoc(doc(db, "tecnicos", u.id), { activo: false }, { merge: true });
+            ultimoSync.delete(u.id);
+            aviso("Ahora es cliente");
+          } catch (e) { falla(e); }
+        };
+
+        list.appendChild(div);
+      });
+    }
+
+    $("btn-logout").onclick = () => signOut(auth);
   </script>
 </body>
 </html>

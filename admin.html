@@ -498,12 +498,21 @@
               <span class="status ${st.disponible ? "st-completada" : "st-en_proceso"}">${st.disponible ? "Disponible" : "Ocupado"}</span><br>
               <small class="suave">${esc(u.email)}</small><br>
               <small class="suave">
+                ${u.telefono ? "Tel: " + esc(u.telefono) + "<br>" : ""}
                 ${st.total ? `<span class="estrellas">${estrellasTxt(st.promedio)}</span> ${st.promedio.toFixed(1)} (${st.total} calificaciones)` : "Sin calificaciones aún"}<br>
                 Órdenes activas: <strong>${st.activas}</strong> · Terminadas: <strong>${st.hechas}</strong>
               </small>
             </div>
             <div class="fila" style="flex:0 0 auto"><a class="action orange" style="text-decoration:none" href="./app-shell.html?tecnico=${esc(u.id)}#ordenes">Ver panel</a><button class="action btn-rol">Pasar a cliente</button></div>
           </div>
+          <details>
+            <summary>Editar datos del técnico</summary>
+            <label class="campo">Nombre</label>
+            <input class="ed-nombre" maxlength="80" value="${esc(u.nombre)}">
+            <label class="campo">Teléfono</label>
+            <input class="ed-tel" type="tel" maxlength="30" value="${esc(u.telefono || "")}">
+            <button class="action btn-datos">Guardar datos</button>
+          </details>
         `;
 
         div.querySelector(".btn-rol").onclick = async () => {
@@ -515,6 +524,20 @@
             ultimoSync.delete(u.id);
             aviso("Ahora es cliente");
             registrar("rol", "", `${u.nombre || "Usuario"} ahora es cliente`);
+          } catch (e) { falla(e); }
+        };
+
+        div.querySelector(".btn-datos").onclick = async () => {
+          const nombre = div.querySelector(".ed-nombre").value.trim();
+          if (nombre.length < 3) return alert("Escriba el nombre completo del técnico.");
+          try {
+            await updateDoc(doc(db, "usuarios", u.id), {
+              nombre,
+              telefono: div.querySelector(".ed-tel").value.trim()
+            });
+            ultimoSync.delete(u.id);
+            aviso("Técnico actualizado");
+            registrar("edicion", "", `Datos del técnico ${nombre} editados por el administrador`);
           } catch (e) { falla(e); }
         };
 

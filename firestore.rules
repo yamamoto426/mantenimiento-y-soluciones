@@ -1,10 +1,15 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
     function isSignedIn() {
       return request.auth != null;
     }
 
+    // Administrador por correo.
+    // IMPORTANTE: cuando el correo del admin esté verificado en Firebase
+    // (o entres siempre con Google), agrega esta línea antes del punto y coma:
+    //   && request.auth.token.email_verified == true
     function isAdmin() {
       return isSignedIn() && request.auth.token.email == 'luiscarlos0528@gmail.com';
     }
@@ -13,15 +18,43 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    // true si la escritura solo toca los campos indicados
+    function soloCambia(campos) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos);
+    }
+
+    // Validación de los datos de perfil que escribe el propio usuario
+    function perfilValido() {
+      return request.resource.data.nombre is string
+        && request.resource.data.nombre.size() >= 3
+        && request.resource.data.nombre.size() <= 80
+        && (!('telefono' in request.resource.data)
+            || (request.resource.data.telefono is string && request.resource.data.telefono.size() <= 30))
+        && (!('direccion' in request.resource.data)
+            || (request.resource.data.direccion is string && request.resource.data.direccion.size() <= 200))
+        && (!('red' in request.resource.data)
+            || (request.resource.data.red is string && request.resource.data.red.size() <= 100))
+        && (!('lat' in request.resource.data)
+            || (request.resource.data.lat is number && request.resource.data.lat >= -90 && request.resource.data.lat <= 90))
+        && (!('lng' in request.resource.data)
+            || (request.resource.data.lng is number && request.resource.data.lng >= -180 && request.resource.data.lng <= 180))
+        && (!('uid' in request.resource.data) || request.resource.data.uid == request.auth.uid);
+    }
+
     match /usuarios/{userId} {
       allow read: if isOwner(userId) || isAdmin();
       allow create: if isAdmin() || (
         isOwner(userId) &&
         request.resource.data.rol == 'cliente'
       );
+      // El dueño solo puede editar sus datos de contacto y ubicación.
+      // El rol y cualquier otro campo solo los cambia el administrador.
       allow update: if isAdmin() || (
         isOwner(userId) &&
-        request.resource.data.rol == resource.data.rol
+        request.resource.data.rol == resource.data.rol &&
+        soloCambia(['nombre', 'telefono', 'direccion', 'red', 'lat', 'lng',
+                    'ubicacionVerificadaEn', 'correo', 'email', 'uid', 'creado']) &&
+        perfilValido()
       );
       allow delete: if isAdmin();
     }
@@ -38,20 +71,45 @@ service cloud.firestore {
           resource.data.contratistaId == request.auth.uid
         )
       );
+
+      // El cliente crea solicitudes propias, pendientes, sin técnico ni calificación
       allow create: if isSignedIn() &&
         request.resource.data.clienteId == request.auth.uid &&
-        request.resource.data.estado == 'pendiente';
-      allow update: if isAdmin() || (
-        isSignedIn() && resource.data.contratistaId == request.auth.uid
-      ) || (
-        isSignedIn() && resource.data.clienteId == request.auth.uid
-      );
+        request.resource.data.estado == 'pendiente' &&
+        request.resource.data.contratistaId == '' &&
+        !('calificacion' in request.resource.data);
+
+      allow update: if isAdmin()
+        // Técnico asignado: solo puede cambiar el estado (en proceso / completada)
+        || (
+          isSignedIn() &&
+          resource.data.contratistaId == request.auth.uid &&
+          soloCambia(['estado']) &&
+          request.resource.data.estado in ['en_proceso', 'completada']
+        )
+        // Cliente dueño: solo puede calificar, una vez, con servicio completado
+        || (
+          isSignedIn() &&
+          resource.data.clienteId == request.auth.uid &&
+          resource.data.estado == 'completada' &&
+          resource.data.contratistaId != '' &&
+          !('calificacion' in resource.data) &&
+          soloCambia(['calificacion', 'calificadoEn']) &&
+          request.resource.data.calificacion is number &&
+          request.resource.data.calificacion >= 1 &&
+          request.resource.data.calificacion <= 5
+        );
+
       allow delete: if isAdmin();
     }
 
     match /registro/{id} {
       allow read: if isAdmin();
-      allow create: if isSignedIn();
+      // Nadie puede firmar un registro a nombre de otro usuario
+      allow create: if isAdmin() || (
+        isSignedIn() &&
+        request.resource.data.actorId == request.auth.uid
+      );
       allow update, delete: if isAdmin();
     }
   }

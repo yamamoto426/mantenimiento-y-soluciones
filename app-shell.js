@@ -170,6 +170,7 @@ function pintarPerfil() {
   $("profileAddressDetail").textContent = perfil.direccion || "No registrada";
   $("profileSocial").textContent = perfil.red || "No registrada";
   $("profileRole").textContent = rol === "admin" ? "Administrador" : rol === "contratista" ? "Técnico" : "Cliente";
+  $("editProfileButton").hidden = rol === "admin" || !$("profileForm").hidden;
   const l = iniciales(nombre);
   $("avatarInitials").textContent = l; $("profileInitials").textContent = l;
   const foto = user.photoURL;
@@ -456,6 +457,104 @@ async function completarUbicaciones(lista) {
   geoEnCurso = false;
   pintarMapa(true);
 }
+
+/* ---------- Editar mi perfil (cliente y técnico) ---------- */
+// Solo se escriben nombre, teléfono, dirección, red social y ubicación.
+// Nunca el rol, el correo ni el uid: las reglas de Firestore también lo impiden.
+let coordsEdicion = null; // coordenadas tomadas del GPS durante esta edición
+
+function cerrarEdicionPerfil() {
+  $("profileForm").hidden = true;
+  $("profileError").textContent = "";
+  $("editProfileButton").hidden = rol === "admin";
+}
+
+$("editProfileButton").addEventListener("click", () => {
+  if (rol === "admin") return;
+  $("editName").value = perfil.nombre || user.displayName || "";
+  $("editPhone").value = perfil.telefono || "";
+  $("editAddress").value = perfil.direccion || "";
+  $("editSocial").value = perfil.red || "";
+  coordsEdicion = null;
+  $("editGeoStatus").textContent = (typeof perfil.lat === "number" && typeof perfil.lng === "number")
+    ? "Ubicación guardada. Si cambia la dirección, se actualizará al guardar." : "";
+  $("profileError").textContent = "";
+  $("profileMessage").textContent = "";
+  $("profileForm").hidden = false;
+  $("editProfileButton").hidden = true;
+  $("editName").focus();
+});
+
+$("cancelProfile").addEventListener("click", cerrarEdicionPerfil);
+
+$("btnEditGeo").addEventListener("click", () => {
+  if (!navigator.geolocation) {
+    $("editGeoStatus").textContent = "Este navegador no soporta ubicación. Escriba la dirección.";
+    return;
+  }
+  $("editGeoStatus").textContent = "Solicitando ubicación…";
+  navigator.geolocation.getCurrentPosition(
+    async pos => {
+      const { latitude, longitude } = pos.coords;
+      coordsEdicion = { lat: latitude, lng: longitude };
+      if (!$("editAddress").value.trim()) {
+        try {
+          const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(latitude)}&lon=${encodeURIComponent(longitude)}`, { headers: { "Accept-Language": "es" } });
+          const j = await r.json();
+          $("editAddress").value = (j?.display_name || `Lat ${latitude.toFixed(5)}, Lng ${longitude.toFixed(5)}`).slice(0, 200);
+        } catch {
+          $("editAddress").value = `Lat ${latitude.toFixed(5)}, Lng ${longitude.toFixed(5)}`;
+        }
+      }
+      $("editGeoStatus").textContent = `Ubicación activada (${latitude.toFixed(5)}, ${longitude.toFixed(5)}).`;
+    },
+    err => {
+      $("editGeoStatus").textContent = err.code === err.PERMISSION_DENIED
+        ? "Permiso de ubicación denegado. Actívelo para usar su ubicación actual."
+        : "No se pudo obtener la ubicación. Intente de nuevo.";
+    },
+    { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+  );
+});
+
+$("profileForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (rol === "admin") return;
+  const err = $("profileError"), btn = $("saveProfile");
+  const nombre = $("editName").value.trim(), telefono = $("editPhone").value.trim();
+  const direccion = $("editAddress").value.trim(), red = $("editSocial").value.trim();
+  err.textContent = "";
+  if (nombre.length < 3) { err.textContent = "Escriba su nombre completo."; return; }
+  if (telefono.replace(/\D/g, "").length < 7) { err.textContent = "Escriba un teléfono válido."; return; }
+  if ((rol === "cliente" && direccion.length < 5) || (direccion && direccion.length < 5)) {
+    err.textContent = "Escriba una dirección válida (calle, número, barrio y ciudad)."; return;
+  }
+  btn.disabled = true; btn.textContent = "Guardando…";
+  try {
+    const datos = { nombre, telefono, direccion, red };
+    const cambioDir = direccion !== (perfil.direccion || "");
+    let pos = null; const porGps = !!coordsEdicion;
+    if (coordsEdicion) pos = [coordsEdicion.lat, coordsEdicion.lng];
+    else if (cambioDir && direccion) pos = await geocodificar(direccion, 5000);
+    if (cambioDir && direccion && !pos) {
+      err.textContent = "No pudimos ubicar esa dirección. Escríbala con más detalle o use «Usar mi ubicación actual».";
+      return;
+    }
+    if (pos) {
+      datos.lat = pos[0]; datos.lng = pos[1];
+      if (porGps) datos.ubicacionVerificadaEn = serverTimestamp();
+    }
+    await updateDoc(doc(db, "usuarios", user.uid), datos);
+    perfil = { ...perfil, nombre, telefono, direccion, red, ...(pos ? { lat: pos[0], lng: pos[1] } : {}) };
+    pintarPerfil();
+    cerrarEdicionPerfil();
+    $("profileMessage").textContent = "Datos actualizados.";
+    registrar("edicion", "", `${rol === "contratista" ? "Técnico" : "Cliente"} actualizó sus datos de perfil`);
+  } catch (ex) {
+    console.error(ex);
+    err.textContent = "No se pudo guardar (" + (ex.code || ex.message) + ").";
+  } finally { btn.disabled = false; btn.textContent = "Guardar cambios"; }
+});
 
 /* ---------- Sesión ---------- */
 onAuthStateChanged(auth, async u => {

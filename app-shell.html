@@ -111,6 +111,23 @@
           <div class="detail-row"><span>Dirección</span><strong id="profileAddressDetail">No registrada</strong></div>
           <div class="detail-row"><span>Red social</span><strong id="profileSocial">No registrada</strong></div>
         </article>
+        <button class="button-secondary" id="editProfileButton" type="button" hidden>✏️ Editar mis datos</button>
+        <form class="request-form-card" id="profileForm" hidden novalidate>
+          <h2 style="margin:0;color:var(--navy);font-size:1.05rem;">Editar mis datos</h2>
+          <label for="editName">Nombre completo</label>
+          <input id="editName" autocomplete="name" maxlength="80" required>
+          <label for="editPhone">Teléfono</label>
+          <input id="editPhone" type="tel" autocomplete="tel" maxlength="30" required>
+          <label for="editAddress">Dirección</label>
+          <input id="editAddress" autocomplete="street-address" maxlength="200" placeholder="Calle, número, barrio, ciudad">
+          <button class="button-secondary" type="button" id="btnEditGeo" style="margin-top:4px;">📍 Usar mi ubicación actual</button>
+          <p class="small-note" id="editGeoStatus" role="status"></p>
+          <label for="editSocial">Red social <span class="optional">(opcional)</span></label>
+          <input id="editSocial" maxlength="100">
+          <p class="form-error" id="profileError" role="alert"></p>
+          <button class="button-primary" id="saveProfile" type="submit">Guardar cambios</button>
+          <button class="button-secondary" type="button" id="cancelProfile" style="margin-top:0;">Cancelar</button>
+        </form>
         <button class="button-secondary" id="logoutButton" type="button">Cerrar sesión</button>
         <p class="inline-message" id="profileMessage" role="status"></p>
       </section>

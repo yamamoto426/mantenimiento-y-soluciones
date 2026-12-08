@@ -10,16 +10,18 @@ Funciona sin servidor propio: el sitio se publica en **GitHub Pages** y los dato
 - Entra con Google (o con correo y contraseña) y completa su registro: nombre, teléfono, correo, dirección con ubicación y red social (opcional).
 - Pide servicios, ve su avance (Recibida → Técnico asignado → En proceso → Finalizada), el técnico que lo atiende con sus estrellas y los técnicos disponibles.
 - Califica el servicio una sola vez cuando está finalizado.
+- Edita sus propios datos en **Mi perfil → Editar mis datos**.
 - Solo ve sus propias solicitudes.
 
 **Técnico (contratista)**
 - Ve únicamente las órdenes que le asignaron, con su mapa.
 - Cambia el estado de sus órdenes a *En proceso* o *Completada*.
+- Edita sus propios datos en **Mi perfil → Editar mis datos**.
 - No puede reasignarse órdenes ni tocar calificaciones.
 
 **Administrador**
 - Panel con solicitudes, clientes, técnicos y registro de actividad.
-- Asigna técnicos, cambia estados, edita o elimina solicitudes, edita datos de clientes y convierte usuarios en técnicos (y viceversa).
+- Asigna técnicos, cambia estados, edita o elimina solicitudes, edita datos de clientes y técnicos, y convierte usuarios en técnicos (y viceversa).
 
 ## Archivos
 
@@ -52,6 +54,8 @@ Lo que protege los datos son las **reglas de Firestore**, no el código de la p�
 - El rol solo lo cambia el administrador. Nadie puede ascenderse a técnico o admin.
 - Un cliente solo crea solicitudes propias, pendientes y sin técnico asignado. Solo puede calificar una vez, de 1 a 5, cuando el servicio está completado.
 - Un técnico solo puede cambiar el estado de sus órdenes.
+- Cada usuario solo puede editar de su perfil: nombre, teléfono, dirección, red social y ubicación. Las reglas validan tipo y tamaño de cada campo y bloquean cualquier otro (rol, uid, etc.).
+- Cada edición de perfil queda en el registro de actividad.
 - El registro de actividad no se puede firmar a nombre de otra persona.
 - El administrador se identifica por correo (constante `ADMIN_EMAIL` en `app-shell.js`, `admin.html` y `bienvenida.html`, y en `firestore.rules`). Si cambia ese correo, hay que cambiarlo en esos cuatro sitios.
 - Antes de activar `email_verified` en `isAdmin()` (línea comentada en las reglas), verifique el correo del administrador o entre siempre con Google; si no, quedará sin acceso.
@@ -75,14 +79,15 @@ Suba los archivos al repositorio y **aumente el número de `CACHE_NAME` en `sw.j
 ## Cómo actualizar datos
 
 **Cliente**
-- Hoy la vista «Mi perfil» es de solo lectura.
-- Cambios de nombre, teléfono, dirección o red social: los hace el administrador en **Panel admin → Clientes → Editar datos del cliente**.
-- Si cambia la dirección, hay que confirmar también la ubicación, porque el panel no actualiza las coordenadas.
-- Correo o contraseña: la contraseña se restablece con «¿Olvidó su contraseña?» en el ingreso. El correo de una cuenta de Google lo administra Google.
+- Entra a **Mi perfil → Editar mis datos** y cambia nombre, teléfono, dirección o red social.
+- Si cambia la dirección, la app la ubica sola; si no la encuentra, pide más detalle o usar «Usar mi ubicación actual».
+- El administrador también puede editarlo en **Panel admin → Clientes → Editar datos del cliente**.
+- Correo y contraseña: la contraseña se restablece con «¿Olvidó su contraseña?» en el ingreso. El correo de una cuenta de Google lo administra Google.
 
 **Técnico**
-- Sus datos son los mismos de `usuarios`. Para editarlos: **Técnicos → Pasar a cliente**, editar en **Clientes** y volver a **Hacer técnico**. Sus órdenes activas siguen asignadas a su nombre.
-- El nombre que ven los clientes (`tecnicos`) se actualiza solo mientras el panel admin está abierto.
+- Igual que el cliente: **Mi perfil → Editar mis datos** (la dirección es opcional).
+- El administrador puede editarlo en **Panel admin → Técnicos → Editar datos del técnico**.
+- El nombre que ven los clientes (`tecnicos`) se actualiza mientras el panel admin está abierto.
 - Los nombres ya guardados en solicitudes antiguas no cambian (es historial).
 
 **Administrador**
@@ -91,15 +96,14 @@ Suba los archivos al repositorio y **aumente el número de `CACHE_NAME` en `sw.j
 - Cambiar de correo de administrador: actualizar `ADMIN_EMAIL` en los tres archivos y en `firestore.rules`, y publicar las reglas.
 
 **Buenas prácticas**
-- Edite datos desde el panel admin; evite editar documentos a mano en la consola de Firestore.
+- Edite datos desde la app; evite editar documentos a mano en la consola de Firestore.
 - Nunca cambie el campo `rol` de un usuario fuera del panel.
 - Antes de borrar un usuario o una solicitud, confirme que no tiene servicios activos.
+- Después de cambiar las reglas, publíquelas en Firebase y pruebe con un cliente y un técnico.
 
 ## Pendientes conocidos
 
-- Permitir que cliente y técnico editen su propio perfil (con reglas que limiten los campos que pueden tocar).
-- Editar técnicos directamente desde la pestaña Técnicos.
-- Actualizar las coordenadas al editar una dirección desde el panel.
+- Actualizar las coordenadas cuando el administrador edita una dirección desde el panel.
 - Retirar el botón de datos de prueba del panel admin antes de operar con clientes reales.
 - Centralizar `ADMIN_EMAIL` en un solo archivo.
 - Agregar inicio de sesión con Facebook.

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mantenimiento y Soluciones</title>
+<meta name="theme-color" content="#0f6b6b">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+  --fondo:#f5f9f9; --tarjeta:#ffffff; --texto:#12353f; --suave:#4d6b73;
+  --petroleo:#0f6b6b; --petroleo-claro:#d9eeee; --ambar:#f2a900; --linea:#cfe0e0; --error:#b3261e;
+}
+*{box-sizing:border-box}
+html{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--texto);background:var(--fondo)}
+body{margin:0;min-height:100vh}
+main{max-width:620px;margin:0 auto;padding:28px 20px 48px}
+h1{font-size:clamp(1.9rem,6vw,2.5rem);line-height:1.1;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:1.2rem;margin:36px 0 14px}
+p{line-height:1.55;color:var(--suave);margin:0 0 12px}
+.marca{display:inline-block;background:var(--ambar);color:var(--texto);font-weight:700;padding:4px 10px;border-radius:6px;margin-bottom:18px;font-size:.9rem}
+.servicios{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;list-style:none;padding:0;margin:0}
+.servicios li{background:var(--tarjeta);border:1px solid var(--linea);border-radius:10px;padding:12px;display:flex;gap:10px;align-items:center;font-weight:600;font-size:.95rem}
+.servicios span{font-size:1.4rem}
+ol.pasos{padding:0;margin:0;list-style:none;counter-reset:p}
+ol.pasos li{counter-increment:p;position:relative;padding:0 0 16px 46px;line-height:1.5}
+ol.pasos li::before{content:counter(p);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;background:var(--petroleo);color:#fff;display:grid;place-items:center;font-weight:700}
+ol.pasos li:not(:last-child)::after{content:"";position:absolute;left:15px;top:32px;bottom:2px;width:2px;background:var(--petroleo-claro)}
+button{font:inherit;cursor:pointer}
+.btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 18px;border-radius:10px;border:0;font-weight:700;font-size:1rem}
+.btn-google{background:var(--petroleo);color:#fff;margin-top:8px}
+.btn-guardar{background:var(--ambar);color:var(--texto)}
+.btn:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--ambar);outline-offset:2px}
+form{background:var(--tarjeta);border:1px solid var(--linea);border-radius:12px;padding:20px;display:grid;gap:14px}
+label{display:grid;gap:5px;font-weight:600;font-size:.92rem}
+label small{font-weight:400;color:var(--suave)}
+input{font:inherit;padding:12px;border:1px solid var(--linea);border-radius:8px;background:#fff;color:var(--texto);width:100%}
+input:focus{border-color:var(--petroleo)}
+.msg{min-height:1.2em;font-size:.92rem;color:var(--error);margin:8px 0 0}
+.oculto{display:none}
+.cargando{text-align:center;padding:80px 0;color:var(--suave)}
+@media (prefers-reduced-motion:no-preference){ #vistaRegistro:not(.oculto){animation:entra .25s ease-out} @keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}} }
+</style>
+</head>
+<body>
+<main>
+
+  <div id="vistaCarga" class="cargando">Cargando…</div>
+
+  <!-- Bienvenida: se muestra a quien no tiene sesión -->
+  <section id="vistaBienvenida" class="oculto">
+    <span class="marca">Mantenimiento y Soluciones</span>
+    <h1>Pida un servicio para su hogar en pocos pasos</h1>
+    <p>Un técnico de confianza va hasta su casa u oficina. Usted pide, nosotros asignamos.</p>
+
+    <h2>Servicios disponibles</h2>
+    <ul class="servicios">
+      <li><span>🔧</span>Plomería</li>
+      <li><span>⚡</span>Electricidad</li>
+      <li><span>❄️</span>Aires acondicionados</li>
+      <li><span>🛠️</span>Instalaciones</li>
+      <li><span>🪚</span>Carpintería</li>
+      <li><span>🧼</span>Lavado de muebles</li>
+      <li><span>🛋️</span>Tapicería</li>
+      <li><span>🌿</span>Jardinería</li>
+    </ul>
+
+    <h2>Cómo funciona</h2>
+    <ol class="pasos">
+      <li><strong>Regístrese una sola vez.</strong> Entre con Google y complete sus datos de contacto.</li>
+      <li><strong>Elija el servicio</strong> y cuéntenos qué necesita.</li>
+      <li><strong>Reciba a su técnico.</strong> Siga el estado de sus solicitudes desde la app.</li>
+    </ol>
+
+    <button id="btnGoogle" class="btn btn-google" type="button">Continuar con Google</button>
+    <p class="msg" id="msgLogin" role="alert"></p>
+  </section>
+
+  <!-- Registro básico: se muestra tras entrar con Google si aún no hay datos guardados -->
+  <section id="vistaRegistro" class="oculto">
+    <span class="marca">Mantenimiento y Soluciones</span>
+    <h1>Complete sus datos</h1>
+    <p>Solo los pedimos esta vez. Quedan guardados para sus próximas solicitudes.</p>
+    <form id="formRegistro" novalidate>
+      <label>Nombre completo
+        <input id="nombre" name="nombre" autocomplete="name" required>
+      </label>
+      <label>Teléfono
+        <input id="telefono" name="telefono" type="tel" inputmode="tel" autocomplete="tel" required>
+      </label>
+      <label>Correo
+        <input id="correo" name="correo" type="email" autocomplete="email" required>
+      </label>
+      <label>Dirección
+        <input id="direccion" name="direccion" autocomplete="street-address" required>
+      </label>
+      <label>Red social <small>(opcional: Instagram, Facebook, etc.)</small>
+        <input id="red" name="red" placeholder="@usuario o enlace">
+      </label>
+      <button class="btn btn-guardar" id="btnGuardar" type="submit">Guardar y continuar</button>
+      <p class="msg" id="msgForm" role="alert"></p>
+    </form>
+  </section>
+
+</main>
+
+<script type="module">
+/* 1) Pegue aquí la configuración de su proyecto Firebase
+      (Firebase Console → Configuración del proyecto → Tus apps → SDK). */
+const firebaseConfig = {
+  apiKey: "AIzaSyBbT0OJaSRvLExVj1922tkxAbxl_f-IE4s",
+  authDomain: "mantenimiento-soluciones.firebaseapp.com",
+  projectId: "mantenimiento-soluciones",
+  appId: "1:93047669926:web:05b324b77904baa88e6067"
+};
+
+/* 2) Página a la que va el cliente cuando ya está registrado. */
+const PAGINA_PRINCIPAL = "index.html";
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);   // la sesión queda guardada en el dispositivo: el cliente no vuelve a iniciar sesión
+const db = getFirestore(app);
+
+const $ = id => document.getElementById(id);
+const mostrar = id => {
+  ["vistaCarga","vistaBienvenida","vistaRegistro"].forEach(v => $(v).classList.toggle("oculto", v !== id));
+};
+
+let usuario = null;
+
+onAuthStateChanged(auth, async user => {
+  usuario = user;
+  if (!user) { mostrar("vistaBienvenida"); return; }
+  try {
+    const snap = await getDoc(doc(db, "clientes", user.uid));
+    if (snap.exists()) { location.replace(PAGINA_PRINCIPAL); return; }
+    $("nombre").value = user.displayName || "";
+    $("correo").value = user.email || "";
+    mostrar("vistaRegistro");
+  } catch (e) {
+    console.error(e);
+    mostrar("vistaBienvenida");
+    $("msgLogin").textContent = "No pudimos cargar su perfil. Revise su conexión e intente de nuevo.";
+  }
+});
+
+$("btnGoogle").addEventListener("click", async () => {
+  $("msgLogin").textContent = "";
+  $("btnGoogle").disabled = true;
+  try {
+    await signInWithPopup(auth, new GoogleAuthProvider());
+  } catch (e) {
+    console.error(e);
+    $("msgLogin").textContent = e.code === "auth/popup-closed-by-user"
+      ? "Cerró la ventana de Google antes de terminar. Toque el botón para intentar de nuevo."
+      : "No pudimos iniciar sesión con Google. Intente de nuevo.";
+  } finally {
+    $("btnGoogle").disabled = false;
+  }
+});
+
+$("formRegistro").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  $("msgForm").textContent = "";
+  const datos = {
+    nombre: $("nombre").value.trim(),
+    telefono: $("telefono").value.trim(),
+    correo: $("correo").value.trim(),
+    direccion: $("direccion").value.trim(),
+    red: $("red").value.trim()
+  };
+  if (!datos.nombre || !datos.telefono || !datos.correo || !datos.direccion) {
+    $("msgForm").textContent = "Complete nombre, teléfono, correo y dirección.";
+    return;
+  }
+  if (!/^\S+@\S+\.\S+$/.test(datos.correo)) {
+    $("msgForm").textContent = "El correo no parece válido. Revíselo.";
+    return;
+  }
+  $("btnGuardar").disabled = true;
+  try {
+    await setDoc(doc(db, "clientes", usuario.uid), { ...datos, uid: usuario.uid, creado: serverTimestamp() });
+    location.replace(PAGINA_PRINCIPAL);
+  } catch (e) {
+    console.error(e);
+    $("msgForm").textContent = "No se pudo guardar. Revise su conexión e intente de nuevo.";
+    $("btnGuardar").disabled = false;
+  }
+});
+</script>
+</body>
+</html>

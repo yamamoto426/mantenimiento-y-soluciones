@@ -1,4 +1,4 @@
-const CACHE_NAME = "mantenimiento-soluciones-v4";
+const CACHE_NAME = "mantenimiento-soluciones-v6";
 const ASSETS = [
   "./",
   "./bienvenida.html",

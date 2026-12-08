@@ -71,17 +71,18 @@
     }
 
     .brand img {
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
-      object-fit: contain;
+      width: 132px;
+      height: 82px;
+      border-radius: 14px;
+      object-fit: cover;          /* recorta el margen blanco del logo */
+      object-position: 50% 65%;   /* centra el dibujo y el nombre */
       background: #ffffff;
       border: 1px solid var(--border);
       flex-shrink: 0;
     }
 
     .brand-text {
-      display: flex;
+      display: none; /* el logo ya incluye el nombre */
       flex-direction: column;
       line-height: 1.12;
       min-width: 0;
@@ -152,7 +153,7 @@
     }
 
     @media (max-width: 390px) {
-      .brand img { width: 34px; height: 34px; }
+      .brand img { width: 112px; height: 70px; }
       .brand-text strong { font-size: 0.82rem; }
       .brand-text span { font-size: 0.58rem; }
       .btn-google-top, .btn-login-top { padding: 7px 8px; font-size: 0.74rem; }

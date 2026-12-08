@@ -71,6 +71,7 @@
     const $ = id => document.getElementById(id);
 
     let registro = false;
+    let registrando = false; // evita redirigir antes de guardar el perfil
     let coordsCliente = null;
 
     $("alternar").onclick = () => {
@@ -138,7 +139,11 @@
             $("msg").textContent = "Active la ubicación para registrar la dirección del servicio.";
             return;
           }
-          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          registrando = true;
+          // Si la cuenta ya se creó pero el perfil no alcanzó a guardarse, se reintenta solo el guardado
+          const cred = auth.currentUser
+            ? { user: auth.currentUser }
+            : await createUserWithEmailAndPassword(auth, email, pass);
           await setDoc(doc(db, "usuarios", cred.user.uid), {
             nombre,
             telefono,
@@ -153,15 +158,22 @@
             uid: cred.user.uid,
             creado: serverTimestamp()
           });
+          location.replace("./app-shell.html");
+          return;
         } else {
           await signInWithEmailAndPassword(auth, email, pass);
         }
       } catch (e) {
+        registrando = false;
+        if (registro && auth.currentUser) {
+          $("msg").textContent = "Su cuenta se creó, pero no se pudieron guardar los datos. Pulse de nuevo «Enviar» para reintentar.";
+          return;
+        }
         $("msg").textContent = e.code ? `Error (${e.code}). Verifique sus datos y contraseña.` : "Verifica tus datos y contraseña (mínimo 6 caracteres).";
       }
     };
 
-    onAuthStateChanged(auth, u => { if (u) location.replace("./app-shell.html"); });
+    onAuthStateChanged(auth, u => { if (u && !registrando) location.replace("./app-shell.html"); });
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
   </script>
 </body>

@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Mantenimiento">
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" href="./icon-512.png">
+  <link rel="icon" href="./logo-mantenimiento.png">
   <link rel="apple-touch-icon" href="./icon-512.png">
   <style>
     :root {
@@ -26,6 +26,7 @@
       --muted: #64748b;
       --border: #e2e8f0;
       --error: #b3261e;
+      --ok: #15803d;
     }
 
     * {
@@ -39,106 +40,109 @@
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      min-height: 100vh;
+      min-height: 100dvh;
       -webkit-font-smoothing: antialiased;
     }
 
     .wrapper {
       max-width: 680px;
       margin: 0 auto;
-      padding: 20px 18px 48px;
+      padding: 18px 16px 48px;
     }
 
-    /* Barra superior */
+    /* Barra superior responsive sin cruce de elementos */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 20px;
+      gap: 8px;
+      margin-bottom: 18px;
+      width: 100%;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       text-decoration: none;
       color: var(--navy);
       min-width: 0;
+      flex: 1 1 auto;
     }
 
     .brand img {
       width: 42px;
       height: 42px;
-      border-radius: 50%;
-      object-fit: cover;
+      border-radius: 10px;
+      object-fit: contain;
+      background: #ffffff;
+      border: 1px solid var(--border);
       flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(15, 37, 68, 0.15);
     }
 
     .brand-text {
       display: flex;
       flex-direction: column;
-      line-height: 1.1;
+      line-height: 1.12;
+      min-width: 0;
     }
 
     .brand-text strong {
-      font-size: 1.02rem;
+      font-size: 0.92rem;
       font-weight: 800;
       letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .brand-text span {
-      font-size: 0.68rem;
+      font-size: 0.65rem;
       font-weight: 700;
       color: var(--orange);
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
     .btn-google-top {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       background: var(--navy);
       color: #ffffff;
       border: 0;
-      padding: 8px 12px;
+      padding: 8px 10px;
       border-radius: 10px;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
       transition: background 0.2s ease, transform 0.15s ease;
     }
 
-    .btn-google-top:hover {
-      background: var(--navy-light);
-    }
-
-    .btn-google-top:active {
-      transform: scale(0.97);
-    }
-
-    .btn-google-top:disabled {
-      opacity: 0.65;
-      cursor: wait;
-    }
+    .btn-google-top:hover { background: var(--navy-light); }
+    .btn-google-top:active { transform: scale(0.97); }
+    .btn-google-top:disabled { opacity: 0.65; cursor: wait; }
 
     .btn-login-top {
       background: var(--surface);
       color: var(--navy);
       border: 1.5px solid var(--border);
-      padding: 7px 12px;
+      padding: 7px 10px;
       border-radius: 10px;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 700;
       text-decoration: none;
+      white-space: nowrap;
       transition: all 0.2s ease;
     }
 
@@ -147,7 +151,14 @@
       background: #f8fafc;
     }
 
-    /* Banner de instalación PWA (se oculta automáticamente al estar instalada) */
+    @media (max-width: 390px) {
+      .brand img { width: 34px; height: 34px; }
+      .brand-text strong { font-size: 0.82rem; }
+      .brand-text span { font-size: 0.58rem; }
+      .btn-google-top, .btn-login-top { padding: 7px 8px; font-size: 0.74rem; }
+    }
+
+    /* Banner de instalación PWA */
     .install-banner {
       background: var(--surface);
       border: 1.5px solid var(--orange);
@@ -169,10 +180,11 @@
     }
 
     .install-info img {
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       border-radius: 10px;
-      object-fit: cover;
+      object-fit: contain;
+      background: #ffffff;
       flex-shrink: 0;
     }
 
@@ -203,9 +215,7 @@
       box-shadow: 0 3px 10px rgba(255, 102, 0, 0.3);
     }
 
-    .btn-install:hover {
-      background: var(--orange-hover);
-    }
+    .btn-install:hover { background: var(--orange-hover); }
 
     .install-help {
       margin-top: -10px;
@@ -223,7 +233,7 @@
       background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
       color: #ffffff;
       border-radius: 20px;
-      padding: 28px 22px;
+      padding: 26px 20px;
       margin-bottom: 24px;
       box-shadow: 0 10px 25px rgba(15, 37, 68, 0.16);
     }
@@ -243,7 +253,7 @@
     }
 
     .hero h1 {
-      font-size: 1.72rem;
+      font-size: clamp(1.45rem, 6vw, 1.75rem);
       font-weight: 800;
       line-height: 1.2;
       margin-bottom: 10px;
@@ -281,13 +291,8 @@
       transition: transform 0.15s ease, background 0.2s ease;
     }
 
-    .hero-cta:hover {
-      background: var(--orange-hover);
-    }
-
-    .hero-cta:active {
-      transform: scale(0.98);
-    }
+    .hero-cta:hover { background: var(--orange-hover); }
+    .hero-cta:active { transform: scale(0.98); }
 
     .hero-secondary {
       display: inline-flex;
@@ -307,16 +312,9 @@
       transition: background 0.2s ease;
     }
 
-    .hero-secondary:hover {
-      background: rgba(255, 255, 255, 0.18);
-    }
+    .hero-secondary:hover { background: rgba(255, 255, 255, 0.18); }
+    .hero-secondary:disabled, .hero-cta:disabled { opacity: 0.65; cursor: wait; }
 
-    .hero-secondary:disabled, .hero-cta:disabled {
-      opacity: 0.65;
-      cursor: wait;
-    }
-
-    /* Encabezados de sección */
     .section-title {
       font-size: 1.15rem;
       font-weight: 800;
@@ -324,12 +322,15 @@
       margin-bottom: 14px;
     }
 
-    /* Cuadrícula de servicios */
     .services-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 12px;
       margin-bottom: 30px;
+    }
+
+    @media (max-width: 360px) {
+      .services-grid { grid-template-columns: 1fr; }
     }
 
     .service-card {
@@ -380,7 +381,6 @@
       line-height: 1.25;
     }
 
-    /* Cómo funciona */
     .steps-list {
       display: flex;
       flex-direction: column;
@@ -425,7 +425,6 @@
       color: var(--muted);
     }
 
-    /* Formulario de registro tras Google */
     .reg-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -481,6 +480,32 @@
       border-color: var(--navy);
     }
 
+    .btn-geo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--navy);
+      background: #eff6ff;
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn-geo:hover { background: #dbeafe; }
+
+    .geo-status {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .geo-status.ok { color: var(--ok); }
+
     .btn-save {
       width: 100%;
       background: var(--orange);
@@ -494,14 +519,8 @@
       margin-top: 4px;
     }
 
-    .btn-save:hover {
-      background: var(--orange-hover);
-    }
-
-    .btn-save:disabled {
-      opacity: 0.65;
-      cursor: wait;
-    }
+    .btn-save:hover { background: var(--orange-hover); }
+    .btn-save:disabled { opacity: 0.65; cursor: wait; }
 
     .btn-switch-google {
       width: 100%;
@@ -548,9 +567,7 @@
       text-decoration: none;
     }
 
-    .oculto {
-      display: none !important;
-    }
+    .oculto { display: none !important; }
 
     .cargando {
       text-align: center;
@@ -563,23 +580,13 @@
       outline: 3px solid var(--orange);
       outline-offset: 2px;
     }
-
-    @media (prefers-reduced-motion: no-preference) {
-      #vistaRegistro:not(.oculto) {
-        animation: entra 0.25s ease-out;
-      }
-      @keyframes entra {
-        from { opacity: 0; transform: translateY(6px); }
-        to { opacity: 1; transform: none; }
-      }
-    }
   </style>
 </head>
 <body>
   <div class="wrapper">
     <header class="topbar">
       <a href="#" class="brand">
-        <img src="./icon-512.png" alt="Logo Mantenimiento y Soluciones">
+        <img src="./logo-mantenimiento.png" alt="Logo Mantenimiento y Soluciones">
         <div class="brand-text">
           <strong>Mantenimiento</strong>
           <span>Y SOLUCIONES</span>
@@ -587,7 +594,7 @@
       </a>
       <div class="top-actions">
         <button id="btnGoogleTop" class="btn-google-top" type="button" title="Elegir cuenta de Google">
-          <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="#ffffff" d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z"/>
           </svg>
           Google
@@ -596,13 +603,12 @@
       </div>
     </header>
 
-    <!-- Banner para instalar la app (desaparece al instalarla o si ya está en modo app) -->
-    <div id="bannerInstalar" class="install-banner">
+    <div id="bannerInstalar" class="install-banner oculto">
       <div class="install-info">
-        <img src="./icon-512.png" alt="App Mantenimiento y Soluciones">
+        <img src="./logo-mantenimiento.png" alt="App Mantenimiento y Soluciones">
         <div class="install-text">
           <strong>Instalar aplicación</strong>
-          <span>Acceso directo sin barra de navegador</span>
+          <span>Acceso directo con el logo de la app</span>
         </div>
       </div>
       <button id="btnInstalarApp" class="btn-install" type="button">Instalar</button>
@@ -612,7 +618,6 @@
     <main>
       <div id="vistaCarga" class="cargando">Cargando…</div>
 
-      <!-- Bienvenida: se muestra a quien no tiene sesión -->
       <section id="vistaBienvenida" class="oculto">
         <div class="hero">
           <span class="hero-pill">Servicio técnico confiable</span>
@@ -695,7 +700,7 @@
             <div class="step-num">1</div>
             <div class="step-body">
               <strong>Regístrese una sola vez</strong>
-              <p>Entre con Google y complete sus datos de contacto.</p>
+              <p>Entre con Google y complete sus datos de contacto y ubicación.</p>
             </div>
           </div>
           <div class="step-card">
@@ -715,29 +720,32 @@
         </div>
 
         <footer class="footer-note">
-          ¿Ya tienes cuenta con correo y contraseña? <a href="./index.html">Inicia sesión aquí</a>
+          ¿Ya tiene cuenta con correo y contraseña? <a href="./index.html">Inicie sesión aquí</a>
         </footer>
       </section>
 
-      <!-- Registro básico: se muestra tras entrar con Google si aún no hay datos guardados -->
       <section id="vistaRegistro" class="oculto">
         <div class="reg-card">
           <span class="hero-pill" style="margin-bottom:10px;">Último paso</span>
           <h1>Complete sus datos</h1>
-          <p>Solo los pedimos esta vez. Quedan guardados para sus próximas solicitudes.</p>
+          <p>Registre sus datos completos y active su ubicación para asignar técnicos cerca de su dirección.</p>
           <form id="formRegistro" class="reg-form" novalidate>
             <label>Nombre completo
               <input id="nombre" name="nombre" autocomplete="name" required>
             </label>
             <label>Teléfono
-              <input id="telefono" name="telefono" type="tel" inputmode="tel" autocomplete="tel" required>
+              <input id="telefono" name="telefono" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ej. 3150000000" required>
             </label>
             <label>Correo
               <input id="correo" name="correo" type="email" autocomplete="email" required>
             </label>
-            <label>Dirección
-              <input id="direccion" name="direccion" autocomplete="street-address" required>
+            <label>Dirección del servicio
+              <input id="direccion" name="direccion" autocomplete="street-address" placeholder="Calle/Carrera, barrio, ciudad" required>
             </label>
+            <button type="button" id="btnActivarUbicacion" class="btn-geo">
+              📍 Activar ubicación para registrar dirección
+            </button>
+            <p id="estadoUbicacion" class="geo-status">Ubicación sin activar.</p>
             <label>Red social <small>(opcional: Instagram, Facebook, etc.)</small>
               <input id="red" name="red" placeholder="@usuario o enlace">
             </label>
@@ -762,6 +770,7 @@
 
     const PAGINA_PRINCIPAL = "app-shell.html";
     const ADMIN_EMAIL = "luiscarlos0528@gmail.com";
+    const CLAVE_INSTALADA = "ms_pwa_instalada";
 
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import * as FA from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
@@ -772,42 +781,43 @@
     const app = initializeApp(firebaseConfig);
     const auth = FA.getAuth(app);
     const db = getFirestore(app);
-
     const $ = id => document.getElementById(id);
 
-    /* --- Lógica de instalación PWA (ocultar cuando ya esté instalada) --- */
+    /* --- PWA: ocultar descarga si ya está instalada --- */
     const bannerInstalar = $("bannerInstalar");
     const btnInstalarApp = $("btnInstalarApp");
     const ayudaInstalar = $("ayudaInstalar");
     let deferredPrompt = null;
+    let coordsRegistro = null;
 
-    const esAppInstalada = () => {
-      return window.matchMedia("(display-mode: standalone)").matches ||
-             window.navigator.standalone === true ||
-             localStorage.getItem("pwa_instalada") === "1";
-    };
+    const esAppInstalada = () =>
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true ||
+      localStorage.getItem(CLAVE_INSTALADA) === "1";
 
-    const ocultarBannerInstalacion = () => {
+    const ocultarDescarga = () => {
       bannerInstalar.classList.add("oculto");
       ayudaInstalar.classList.add("oculto");
     };
 
     if (esAppInstalada()) {
-      ocultarBannerInstalacion();
+      ocultarDescarga();
     }
 
     window.addEventListener("beforeinstallprompt", e => {
       e.preventDefault();
-      deferredPrompt = e;
-      if (!esAppInstalada()) {
-        bannerInstalar.classList.remove("oculto");
+      if (esAppInstalada()) {
+        ocultarDescarga();
+        return;
       }
+      deferredPrompt = e;
+      bannerInstalar.classList.remove("oculto");
     });
 
     window.addEventListener("appinstalled", () => {
-      localStorage.setItem("pwa_instalada", "1");
+      localStorage.setItem(CLAVE_INSTALADA, "1");
       deferredPrompt = null;
-      ocultarBannerInstalacion();
+      ocultarDescarga();
     });
 
     btnInstalarApp.addEventListener("click", async () => {
@@ -815,15 +825,15 @@
         deferredPrompt.prompt();
         const { outcome } = await deferredPrompt.userChoice;
         if (outcome === "accepted") {
-          localStorage.setItem("pwa_instalada", "1");
-          ocultarBannerInstalacion();
+          localStorage.setItem(CLAVE_INSTALADA, "1");
+          ocultarDescarga();
         }
         deferredPrompt = null;
       } else {
         const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
         ayudaInstalar.textContent = esIOS
-          ? "En iPhone/iPad: toque el ícono Compartir en Safari y elija «Agregar a inicio»."
-          : "Abra el menú de su navegador (⋮) y toque «Instalar aplicación» o «Agregar a la pantalla principal».";
+          ? "En Safari toque Compartir y elija «Agregar a inicio»."
+          : "Abra el menú ⋮ del navegador y toque «Instalar aplicación».";
         ayudaInstalar.classList.remove("oculto");
       }
     });
@@ -832,7 +842,53 @@
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
 
-    /* --- Vistas y autenticación con Google --- */
+    /* --- Geolocalización para registro --- */
+    async function obtenerDireccionDesdeCoordenadas(lat, lng) {
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}`, {
+          headers: { "Accept-Language": "es" }
+        });
+        const data = await res.json();
+        return data?.display_name || "";
+      } catch {
+        return "";
+      }
+    }
+
+    $("btnActivarUbicacion").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        $("estadoUbicacion").textContent = "Este navegador no soporta ubicación. Escriba su dirección.";
+        $("estadoUbicacion").classList.remove("ok");
+        return;
+      }
+      $("estadoUbicacion").textContent = "Solicitando permiso de ubicación…";
+      $("estadoUbicacion").classList.remove("ok");
+
+      navigator.geolocation.getCurrentPosition(
+        async pos => {
+          const { latitude, longitude } = pos.coords;
+          coordsRegistro = { lat: latitude, lng: longitude };
+          const dirDetectada = await obtenerDireccionDesdeCoordenadas(latitude, longitude);
+          if (dirDetectada && !$("direccion").value.trim()) {
+            $("direccion").value = dirDetectada;
+          } else if (!$("direccion").value.trim()) {
+            $("direccion").value = `Lat ${latitude.toFixed(5)}, Lng ${longitude.toFixed(5)}`;
+          }
+          $("estadoUbicacion").textContent = `Ubicación activada (${latitude.toFixed(5)}, ${longitude.toFixed(5)}). Confirme o complete su dirección.`;
+          $("estadoUbicacion").classList.add("ok");
+        },
+        err => {
+          coordsRegistro = null;
+          $("estadoUbicacion").classList.remove("ok");
+          $("estadoUbicacion").textContent = err.code === err.PERMISSION_DENIED
+            ? "Debe activar la ubicación en el navegador o dispositivo para registrar la dirección."
+            : "No se pudo obtener la ubicación. Intente de nuevo o escriba su dirección.";
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+      );
+    });
+
+    /* --- Sesión y perfil --- */
     const mostrar = id => {
       ["vistaCarga", "vistaBienvenida", "vistaRegistro"].forEach(v => $(v).classList.toggle("oculto", v !== id));
     };
@@ -845,9 +901,22 @@
       if (user.email === ADMIN_EMAIL) { location.replace(PAGINA_PRINCIPAL); return; }
       try {
         const snap = await getDoc(doc(db, "usuarios", user.uid));
-        if (snap.exists()) { location.replace(PAGINA_PRINCIPAL); return; }
-        $("nombre").value = user.displayName || "";
-        $("correo").value = user.email || "";
+        const d = snap.exists() ? snap.data() : null;
+        const perfilCompleto = d && d.nombre && d.telefono && (d.email || d.correo) && d.direccion;
+        if (perfilCompleto) {
+          location.replace(PAGINA_PRINCIPAL);
+          return;
+        }
+        $("nombre").value = d?.nombre || user.displayName || "";
+        $("telefono").value = d?.telefono || "";
+        $("correo").value = d?.email || d?.correo || user.email || "";
+        $("direccion").value = d?.direccion || "";
+        $("red").value = d?.red || "";
+        if (typeof d?.lat === "number" && typeof d?.lng === "number") {
+          coordsRegistro = { lat: d.lat, lng: d.lng };
+          $("estadoUbicacion").textContent = `Ubicación registrada (${d.lat.toFixed(5)}, ${d.lng.toFixed(5)}).`;
+          $("estadoUbicacion").classList.add("ok");
+        }
         mostrar("vistaRegistro");
       } catch (e) {
         console.error(e);
@@ -867,7 +936,7 @@
       setBotonesGoogleDisabled(true);
       const espera = setTimeout(() => {
         setBotonesGoogleDisabled(false);
-        aviso("Google está tardando. Desactive los Escudos de Brave para este sitio (ícono del león) o ábrala en Chrome, y toque el botón otra vez.");
+        aviso("Google está tardando. Revise su conexión o intente de nuevo.");
       }, 20000);
 
       const proveedor = new GoogleAuthProvider();
@@ -887,7 +956,7 @@
         const textos = {
           "auth/popup-closed-by-user": "Cerró la ventana de Google antes de terminar. Toque el botón para intentar de nuevo.",
           "auth/unauthorized-domain": "Este dominio no está autorizado en Firebase Authentication.",
-          "auth/network-request-failed": "Falla de conexión. Revise su internet o los Escudos de Brave."
+          "auth/network-request-failed": "Falla de conexión. Revise su internet."
         };
         aviso(textos[e.code] || ("No pudimos iniciar sesión con Google (" + (e.code || e.message) + ")."));
       } finally {
@@ -900,11 +969,7 @@
     $("btnGoogleTop").addEventListener("click", () => iniciarConGoogle(true));
 
     $("btnOtraCuentaGoogle").addEventListener("click", async () => {
-      try {
-        await signOut(auth);
-      } catch (e) {
-        console.error(e);
-      }
+      try { await signOut(auth); } catch (e) { console.error(e); }
       mostrar("vistaBienvenida");
       iniciarConGoogle(true);
     });
@@ -923,21 +988,35 @@
         direccion: $("direccion").value.trim(),
         red: $("red").value.trim()
       };
-      if (!datos.nombre || !datos.telefono || !datos.correo || !datos.direccion) {
-        $("msgForm").textContent = "Complete nombre, teléfono, correo y dirección.";
+      if (datos.nombre.length < 3 || datos.telefono.replace(/\D/g, "").length < 7 || !datos.correo || datos.direccion.length < 5) {
+        $("msgForm").textContent = "Complete nombre completo, teléfono válido, correo y dirección.";
         return;
       }
       if (!/^\S+@\S+\.\S+$/.test(datos.correo)) {
         $("msgForm").textContent = "El correo no parece válido. Revíselo.";
         return;
       }
+      if (!coordsRegistro) {
+        $("msgForm").textContent = "Active su ubicación con el botón «Activar ubicación» para registrar la dirección.";
+        return;
+      }
+
       $("btnGuardar").disabled = true;
       try {
-        await setDoc(doc(db, "usuarios", usuario.uid), { ...datos, email: datos.correo, rol: "cliente", uid: usuario.uid, creado: serverTimestamp() });
+        await setDoc(doc(db, "usuarios", usuario.uid), {
+          ...datos,
+          email: datos.correo,
+          lat: coordsRegistro.lat,
+          lng: coordsRegistro.lng,
+          ubicacionVerificadaEn: serverTimestamp(),
+          rol: "cliente",
+          uid: usuario.uid,
+          creado: serverTimestamp()
+        }, { merge: true });
         location.replace(PAGINA_PRINCIPAL);
       } catch (e) {
         console.error(e);
-        $("msgForm").textContent = "No se pudo guardar. Revise su conexión e intente de nuevo.";
+        $("msgForm").textContent = "No se pudo guardar (" + (e.code || e.message) + "). Intente de nuevo.";
         $("btnGuardar").disabled = false;
       }
     });

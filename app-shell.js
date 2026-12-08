@@ -17,6 +17,7 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const ADMIN_EMAIL = "luiscarlos0528@gmail.com";
+const CLAVE_INSTALADA = "ms_pwa_instalada";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -26,6 +27,7 @@ const ETAPAS = ["Recibida", "Técnico asignado", "En proceso", "Finalizada"];
 
 let user = null, perfil = {}, rol = "cliente";
 let solicitudes = [], tecnicos = {}, listaTecnicos = [], stops = [];
+let coordsServicio = null;
 $("serviceType").innerHTML = SERVICIOS.map(s => `<option value="${s}">${s}</option>`).join("");
 
 /* ---------- Utilidades ---------- */
@@ -49,7 +51,6 @@ function pill(estado, tieneTecnico) {
   return `<span class="state-pill ${n === 3 ? "done" : n === -1 ? "cancelled" : ""}">${esc(txt.charAt(0).toUpperCase() + txt.slice(1))}</span>`;
 }
 
-/* Registro de actividad: cada acción importante queda guardada para el administrador */
 async function registrar(tipo, solicitudId, detalle) {
   try {
     await addDoc(collection(db, "registro"), {
@@ -80,7 +81,7 @@ document.querySelectorAll(".nav-item").forEach(b => b.addEventListener("click", 
 $("brandLink").addEventListener("click", e => { e.preventDefault(); showView(VISTAS[rol][0]); });
 $("goOrders").addEventListener("click", () => showView("ordenes"));
 
-/* ---------- Menú de usuario (avatar) ---------- */
+/* ---------- Menú de usuario ---------- */
 function cerrarMenu() { $("userMenu").hidden = true; $("avatarButton").setAttribute("aria-expanded", "false"); }
 $("avatarButton").addEventListener("click", e => {
   e.stopPropagation();
@@ -100,32 +101,54 @@ async function cerrarSesion() {
 $("menuLogout").addEventListener("click", cerrarSesion);
 $("logoutButton").addEventListener("click", cerrarSesion);
 
-/* ---------- Instalación de la app (el aviso aparece una sola vez) ---------- */
-const CLAVE_INSTALAR = "ms_aviso_instalar";
-const instalada = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+/* ---------- Instalación PWA (oculta si ya está instalada) ---------- */
+const instalada = () =>
+  matchMedia("(display-mode: standalone)").matches ||
+  navigator.standalone === true ||
+  localStorage.getItem(CLAVE_INSTALADA) === "1";
+
 let promptInstalar = null;
 const esiOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 
-function mostrarAviso(texto) {
-  if (instalada || localStorage.getItem(CLAVE_INSTALAR)) return;
-  localStorage.setItem(CLAVE_INSTALAR, "1");          // ya se mostró: no vuelve a salir
-  $("installText").textContent = texto;
-  $("installNow").hidden = !promptInstalar;
-  $("installBanner").hidden = false;
+function ocultarBannerInstalacion() {
+  $("installBanner").hidden = true;
+  $("menuInstall").hidden = true;
 }
+
+if (instalada()) {
+  ocultarBannerInstalacion();
+} else {
+  $("menuInstall").hidden = false;
+}
+
 window.addEventListener("beforeinstallprompt", e => {
   e.preventDefault();
+  if (instalada()) {
+    ocultarBannerInstalacion();
+    return;
+  }
   promptInstalar = e;
   $("menuInstall").hidden = false;
   $("installNow").hidden = false;
-  mostrarAviso("Tenga Mantenimiento y Soluciones en su pantalla de inicio.");
+  $("installText").textContent = "Tenga Mantenimiento y Soluciones en su pantalla de inicio.";
+  $("installBanner").hidden = false;
 });
-window.addEventListener("appinstalled", () => { promptInstalar = null; $("installBanner").hidden = true; $("menuInstall").hidden = true; });
+
+window.addEventListener("appinstalled", () => {
+  localStorage.setItem(CLAVE_INSTALADA, "1");
+  promptInstalar = null;
+  ocultarBannerInstalacion();
+});
+
 async function instalar() {
   if (promptInstalar) {
     promptInstalar.prompt();
-    await promptInstalar.userChoice.catch(() => {});
-    promptInstalar = null; $("installBanner").hidden = true; $("menuInstall").hidden = true;
+    const { outcome } = await promptInstalar.userChoice.catch(() => ({ outcome: "dismissed" }));
+    if (outcome === "accepted") {
+      localStorage.setItem(CLAVE_INSTALADA, "1");
+      promptInstalar = null;
+      ocultarBannerInstalacion();
+    }
   } else {
     alert(esiOS ? "En Safari toque Compartir y luego «Añadir a pantalla de inicio»."
                 : "Abra el menú ⋮ del navegador y toque «Instalar app» o «Añadir a pantalla de inicio».");
@@ -135,11 +158,6 @@ async function instalar() {
 $("installNow").addEventListener("click", instalar);
 $("menuInstall").addEventListener("click", instalar);
 $("installClose").addEventListener("click", () => { $("installBanner").hidden = true; });
-if (!instalada) $("menuInstall").hidden = false;
-// Navegadores sin aviso automático (iPhone, algunos Android): se muestran las instrucciones, una sola vez.
-setTimeout(() => {
-  if (!promptInstalar) mostrarAviso(esiOS ? "En Safari toque Compartir y «Añadir a pantalla de inicio»." : "Abra el menú ⋮ del navegador y toque «Instalar app».");
-}, 8000);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(e => console.warn("sw:", e));
 
 /* ---------- Perfil ---------- */
@@ -158,6 +176,10 @@ function pintarPerfil() {
   $("avatarImage").hidden = !foto; $("avatarInitials").hidden = !!foto;
   if (foto) { $("avatarImage").src = foto; $("avatarImage").referrerPolicy = "no-referrer"; }
   $("serviceAddress").value = perfil.direccion || "";
+  if (typeof perfil.lat === "number" && typeof perfil.lng === "number") {
+    coordsServicio = { lat: perfil.lat, lng: perfil.lng };
+    $("serviceGeoStatus").textContent = `Ubicación del perfil disponible (${perfil.lat.toFixed(5)}, ${perfil.lng.toFixed(5)}).`;
+  }
 }
 
 /* ---------- Escuchas en tiempo real según el rol ---------- */
@@ -250,10 +272,46 @@ function pintarTecnicos() {
     : '<div class="empty-state">Todavía no hay técnicos publicados.</div>';
 }
 
-/* ---------- Solicitar servicio ---------- */
-$("openRequest").addEventListener("click", () => { $("requestFormCard").hidden = false; $("requestFormCard").scrollIntoView({ behavior: "smooth", block: "start" }); $("serviceDescription").focus({ preventScroll: true }); });
+/* ---------- Solicitar servicio + ubicación ---------- */
+$("openRequest").addEventListener("click", () => {
+  $("requestFormCard").hidden = false;
+  $("requestFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("serviceDescription").focus({ preventScroll: true });
+});
 $("closeRequest").addEventListener("click", () => { $("requestFormCard").hidden = true; });
 $("serviceDate").min = hoy();
+
+$("btnServiceGeo").addEventListener("click", () => {
+  if (!navigator.geolocation) {
+    $("serviceGeoStatus").textContent = "Este navegador no soporta ubicación. Escriba la dirección.";
+    return;
+  }
+  $("serviceGeoStatus").textContent = "Solicitando ubicación del servicio…";
+  navigator.geolocation.getCurrentPosition(
+    async pos => {
+      const { latitude, longitude } = pos.coords;
+      coordsServicio = { lat: latitude, lng: longitude };
+      if (!$("serviceAddress").value.trim()) {
+        try {
+          const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(latitude)}&lon=${encodeURIComponent(longitude)}`, {
+            headers: { "Accept-Language": "es" }
+          });
+          const j = await r.json();
+          $("serviceAddress").value = j?.display_name || `Lat ${latitude.toFixed(5)}, Lng ${longitude.toFixed(5)}`;
+        } catch {
+          $("serviceAddress").value = `Lat ${latitude.toFixed(5)}, Lng ${longitude.toFixed(5)}`;
+        }
+      }
+      $("serviceGeoStatus").textContent = `Ubicación activada (${latitude.toFixed(5)}, ${longitude.toFixed(5)}).`;
+    },
+    err => {
+      $("serviceGeoStatus").textContent = err.code === err.PERMISSION_DENIED
+        ? "Permiso de ubicación denegado. Actívelo para registrar coordenadas exactas."
+        : "No se pudo obtener la ubicación. Intente de nuevo.";
+    },
+    { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+  );
+});
 
 const cacheGeo = (() => { try { return JSON.parse(localStorage.getItem("ms_geo") || "{}"); } catch { return {}; } })();
 async function geocodificar(direccion, ms = 5000) {
@@ -263,7 +321,7 @@ async function geocodificar(direccion, ms = 5000) {
     const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=co&q=" + encodeURIComponent(direccion), { signal: ctl.signal, headers: { "Accept-Language": "es" } });
     const j = await r.json();
     if (j[0]) { cacheGeo[direccion] = [Number(j[0].lat), Number(j[0].lon)]; localStorage.setItem("ms_geo", JSON.stringify(cacheGeo)); return cacheGeo[direccion]; }
-  } catch (e) { /* sin ubicación: se guarda igual la dirección */ } finally { clearTimeout(t); }
+  } catch (e) { } finally { clearTimeout(t); }
   return null;
 }
 
@@ -272,10 +330,14 @@ $("requestForm").addEventListener("submit", async e => {
   const tipo = $("serviceType").value, desc = $("serviceDescription").value.trim(), dir = $("serviceAddress").value.trim();
   const err = $("requestError"), btn = $("submitRequest");
   err.textContent = "";
-  if (!desc || !dir) { err.textContent = "Escriba la descripción y la dirección del servicio."; return; }
+  if (!desc || dir.length < 5) { err.textContent = "Escriba la descripción y una dirección válida del servicio."; return; }
+  if (!coordsServicio) {
+    err.textContent = "Active la ubicación con el botón «Activar ubicación del servicio» para registrar la dirección.";
+    return;
+  }
   btn.disabled = true; btn.textContent = "Enviando…";
   try {
-    const pos = await geocodificar(dir, 4000);
+    const pos = coordsServicio ? [coordsServicio.lat, coordsServicio.lng] : await geocodificar(dir, 4000);
     const ref = await addDoc(collection(db, "solicitudes"), {
       clienteId: user.uid, clienteEmail: user.email || "",
       clienteNombre: perfil.nombre || user.displayName || user.email || "Cliente",
@@ -387,7 +449,7 @@ async function completarUbicaciones(lista) {
   const faltan = lista.filter(s => !posicion(s)).slice(0, 6);
   if (!faltan.length) return;
   geoEnCurso = true;
-  for (const s of faltan) {                       // Nominatim pide máximo 1 consulta por segundo
+  for (const s of faltan) {
     await geocodificar(s.direccion, 6000);
     await new Promise(r => setTimeout(r, 1100));
   }

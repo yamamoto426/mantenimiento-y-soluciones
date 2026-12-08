@@ -6,62 +6,161 @@
   <title>Acceso - Mantenimiento y Soluciones</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#10243d">
+  <link rel="icon" href="./logo-mantenimiento.png">
   <link rel="apple-touch-icon" href="./icon-512.png">
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; min-height: 100dvh; background: #10243d; display: grid; place-items: center; padding: 20px; }
-    .card { width: 100%; max-width: 400px; background: #fff; color: #10243d; border-radius: 18px; padding: 26px; box-shadow: 0 14px 34px #0004; }
+    .card { width: 100%; max-width: 420px; background: #fff; color: #10243d; border-radius: 18px; padding: 26px; box-shadow: 0 14px 34px #0004; }
     .head { text-align: center; margin-bottom: 20px; }
-    .head img { width: 68px; height: 68px; border-radius: 16px; }
+    .head img { width: 72px; height: 72px; border-radius: 16px; object-fit: contain; background: #fff; }
     h1 { font-size: 1.3rem; margin: 10px 0 2px; }
     p.sub { margin: 0; color: #718096; font-size: .88rem; }
     input { width: 100%; min-height: 46px; padding: 11px 12px; margin-bottom: 10px; border: 1px solid #d8e1eb; border-radius: 11px; font-size: 1rem; }
-    button { width: 100%; min-height: 48px; border: 0; border-radius: 12px; background: #2875c7; color: #fff; font-size: 1rem; font-weight: 800; cursor: pointer; }
-    button.link { background: none; color: #10243d; font-weight: 600; text-decoration: underline; margin-top: 6px; }
+    .btn-geo { width: 100%; min-height: 44px; padding: 10px 12px; margin-bottom: 8px; border: 1.5px solid #10243d; border-radius: 11px; background: #eff6ff; color: #10243d; font-size: .9rem; font-weight: 700; cursor: pointer; }
+    .geo-msg { font-size: .8rem; color: #64748b; margin: 0 0 10px; text-align: center; font-weight: 600; }
+    .geo-msg.ok { color: #15803d; }
+    button.main-btn { width: 100%; min-height: 48px; border: 0; border-radius: 12px; background: #2875c7; color: #fff; font-size: 1rem; font-weight: 800; cursor: pointer; }
+    button.link { width: 100%; min-height: 44px; border: 0; background: none; color: #10243d; font-weight: 600; text-decoration: underline; margin-top: 6px; cursor: pointer; }
     button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #8abcf0; outline-offset: 2px; }
     .hidden { display: none; }
-    .msg { min-height: 1.2em; margin: 0 0 8px; color: #b42318; font-size: .85rem; text-align: center; }
+    .msg { min-height: 1.2em; margin: 0 0 8px; color: #b42318; font-size: .85rem; text-align: center; font-weight: 600; }
     a { display: block; text-align: center; margin-top: 14px; color: #2875c7; font-size: .88rem; font-weight: 600; }
   </style>
 </head>
 <body>
   <main class="card">
-    <div class="head"><img src="./icon-512.png" alt="Logo"><h1>Mantenimiento y Soluciones</h1><p class="sub">Acceso con correo y contraseña</p></div>
+    <div class="head">
+      <img src="./logo-mantenimiento.png" alt="Logo Mantenimiento y Soluciones">
+      <h1>Mantenimiento y Soluciones</h1>
+      <p class="sub">Acceso con correo y contraseña</p>
+    </div>
     <p id="msg" class="msg" role="alert"></p>
-    <input id="nombre" class="hidden" placeholder="Tu nombre completo" autocomplete="name">
+
+    <div id="camposRegistro" class="hidden">
+      <input id="nombre" placeholder="Nombre completo" autocomplete="name">
+      <input id="telefono" type="tel" inputmode="tel" placeholder="Teléfono (ej. 3150000000)" autocomplete="tel">
+      <input id="direccion" placeholder="Dirección del servicio" autocomplete="street-address">
+      <input id="red" placeholder="Red social (opcional: Instagram, Facebook)">
+      <button id="btnGeo" class="btn-geo" type="button">📍 Activar ubicación para registrar dirección</button>
+      <p id="geoMsg" class="geo-msg">Ubicación sin activar.</p>
+    </div>
+
     <input id="email" type="email" placeholder="Correo electrónico" autocomplete="username">
     <input id="password" type="password" placeholder="Contraseña (mínimo 6 caracteres)" autocomplete="current-password">
-    <button id="enviar" type="button">Iniciar sesión</button>
+    <button id="enviar" class="main-btn" type="button">Iniciar sesión</button>
     <button id="alternar" class="link" type="button">¿No tienes cuenta? Regístrate como cliente</button>
     <a href="./bienvenida.html">← Volver a la bienvenida</a>
   </main>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
     import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-    const app = initializeApp({ apiKey: "AIzaSyBbT0OJaSRvLExVj1922tkxAbxl_f-IE4s", authDomain: "mantenimiento-soluciones.firebaseapp.com", projectId: "mantenimiento-soluciones", storageBucket: "mantenimiento-soluciones.firebasestorage.app", messagingSenderId: "93047669926", appId: "1:93047669926:web:05b324b77904baa88e6067" });
-    const auth = getAuth(app), db = getFirestore(app);
+
+    const app = initializeApp({
+      apiKey: "AIzaSyBbT0OJaSRvLExVj1922tkxAbxl_f-IE4s",
+      authDomain: "mantenimiento-soluciones.firebaseapp.com",
+      projectId: "mantenimiento-soluciones",
+      storageBucket: "mantenimiento-soluciones.firebasestorage.app",
+      messagingSenderId: "93047669926",
+      appId: "1:93047669926:web:05b324b77904baa88e6067"
+    });
+    const auth = getAuth(app);
+    const db = getFirestore(app);
     const $ = id => document.getElementById(id);
+
     let registro = false;
+    let coordsCliente = null;
+
     $("alternar").onclick = () => {
       registro = !registro;
-      $("nombre").classList.toggle("hidden", !registro);
+      $("camposRegistro").classList.toggle("hidden", !registro);
       $("enviar").textContent = registro ? "Crear cuenta de cliente" : "Iniciar sesión";
       $("alternar").textContent = registro ? "¿Ya tienes cuenta? Inicia sesión" : "¿No tienes cuenta? Regístrate como cliente";
       $("msg").textContent = "";
     };
+
+    $("btnGeo").onclick = () => {
+      if (!navigator.geolocation) {
+        $("geoMsg").textContent = "Este navegador no soporta ubicación. Escriba su dirección.";
+        $("geoMsg").classList.remove("ok");
+        return;
+      }
+      $("geoMsg").textContent = "Activando ubicación…";
+      $("geoMsg").classList.remove("ok");
+
+      navigator.geolocation.getCurrentPosition(
+        async pos => {
+          const { latitude, longitude } = pos.coords;
+          coordsCliente = { lat: latitude, lng: longitude };
+          if (!$("direccion").value.trim()) {
+            try {
+              const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(latitude)}&lon=${encodeURIComponent(longitude)}`, {
+                headers: { "Accept-Language": "es" }
+              });
+              const j = await r.json();
+              $("direccion").value = j?.display_name || `Lat ${latitude.toFixed(5)}, Lng ${longitude.toFixed(5)}`;
+            } catch {
+              $("direccion").value = `Lat ${latitude.toFixed(5)}, Lng ${longitude.toFixed(5)}`;
+            }
+          }
+          $("geoMsg").textContent = `Ubicación activada (${latitude.toFixed(5)}, ${longitude.toFixed(5)}).`;
+          $("geoMsg").classList.add("ok");
+        },
+        err => {
+          coordsCliente = null;
+          $("geoMsg").classList.remove("ok");
+          $("geoMsg").textContent = err.code === err.PERMISSION_DENIED
+            ? "Active la ubicación para registrar la dirección del servicio."
+            : "No se pudo obtener la ubicación. Intente de nuevo.";
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+      );
+    };
+
     $("enviar").onclick = async () => {
-      const email = $("email").value.trim(), pass = $("password").value, nombre = $("nombre").value.trim();
+      const email = $("email").value.trim();
+      const pass = $("password").value;
+      const nombre = $("nombre").value.trim();
+      const telefono = $("telefono").value.trim();
+      const direccion = $("direccion").value.trim();
+      const red = $("red").value.trim();
       $("msg").textContent = "";
+
       try {
         if (registro) {
-          if (!nombre) { $("msg").textContent = "Escribe tu nombre."; return; }
+          if (nombre.length < 3 || telefono.replace(/\D/g, "").length < 7 || !email || direccion.length < 5) {
+            $("msg").textContent = "Complete nombre completo, teléfono, correo y dirección.";
+            return;
+          }
+          if (!coordsCliente) {
+            $("msg").textContent = "Active la ubicación para registrar la dirección del servicio.";
+            return;
+          }
           const cred = await createUserWithEmailAndPassword(auth, email, pass);
-          await setDoc(doc(db, "usuarios", cred.user.uid), { nombre, email, rol: "cliente", creado: serverTimestamp() });
-        } else await signInWithEmailAndPassword(auth, email, pass);
-      } catch (e) { $("msg").textContent = "Verifica tus datos y contraseña (mínimo 6 caracteres)."; }
+          await setDoc(doc(db, "usuarios", cred.user.uid), {
+            nombre,
+            telefono,
+            correo: email,
+            email,
+            direccion,
+            red,
+            lat: coordsCliente.lat,
+            lng: coordsCliente.lng,
+            ubicacionVerificadaEn: serverTimestamp(),
+            rol: "cliente",
+            uid: cred.user.uid,
+            creado: serverTimestamp()
+          });
+        } else {
+          await signInWithEmailAndPassword(auth, email, pass);
+        }
+      } catch (e) {
+        $("msg").textContent = e.code ? `Error (${e.code}). Verifique sus datos y contraseña.` : "Verifica tus datos y contraseña (mínimo 6 caracteres).";
+      }
     };
-    // Todos los roles (cliente, técnico y administrador) entran al mismo App Shell.
+
     onAuthStateChanged(auth, u => { if (u) location.replace("./app-shell.html"); });
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
   </script>

@@ -7,7 +7,7 @@
   <meta name="description" content="Mantenimiento y Soluciones: solicita y gestiona servicios técnicos.">
   <title>Mantenimiento y Soluciones</title>
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" href="./icon-512.png">
+  <link rel="icon" href="./logo-mantenimiento.png">
   <link rel="apple-touch-icon" href="./icon-512.png">
   <link rel="stylesheet" href="./app-shell.css">
 </head>
@@ -15,7 +15,7 @@
   <div class="app-shell">
     <header class="app-header">
       <a class="brand" href="#" aria-label="Mantenimiento y Soluciones, inicio" id="brandLink">
-        <img src="./icon-512.png" alt="" class="brand-logo">
+        <img src="./logo-mantenimiento.png" alt="" class="brand-logo">
         <span class="brand-copy"><strong>Mantenimiento</strong><small>Y SOLUCIONES</small></span>
       </a>
       <div class="user-menu-wrap">
@@ -60,6 +60,8 @@
             <textarea id="serviceDescription" rows="3" maxlength="1200" required></textarea>
             <label for="serviceAddress">Dirección del servicio</label>
             <input id="serviceAddress" autocomplete="street-address" placeholder="Calle, número, barrio, ciudad" required>
+            <button class="button-secondary" type="button" id="btnServiceGeo" style="margin-top:4px;">📍 Activar ubicación del servicio</button>
+            <p class="small-note" id="serviceGeoStatus" role="status">Ubicación sin activar.</p>
             <label for="serviceDate">Fecha preferida <span class="optional">(opcional)</span></label>
             <input id="serviceDate" type="date">
             <p class="form-error" id="requestError" role="alert"></p>

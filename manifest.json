@@ -1,13 +1,20 @@
 {
   "name": "Mantenimiento y Soluciones",
   "short_name": "Mantenimiento",
-  "description": "Pronta solución a tus problemas",
-  "start_url": "./index.html",
+  "description": "App para solicitar y gestionar servicios técnicos.",
+  "start_url": "./app-shell.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0F2544",
-  "theme_color": "#0F2544",
+  "background_color": "#ffffff",
+  "theme_color": "#10243d",
   "orientation": "portrait",
   "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
     {
       "src": "./icon-512.png",
       "sizes": "512x512",
@@ -15,7 +22,7 @@
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "./icon-512-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

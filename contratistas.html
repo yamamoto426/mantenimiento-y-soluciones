@@ -145,7 +145,7 @@
       });
     }
 
-    document.getElementById("btn-logout").onclick = () => signOut(auth);
+    document.getElementById("btn-logout").onclick = async () => { await signOut(auth); location.replace("./bienvenida.html"); };
   </script>
 </body>
 </html>

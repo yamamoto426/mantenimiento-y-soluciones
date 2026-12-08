@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10243d">
+  <meta name="description" content="Mantenimiento y Soluciones: solicita y gestiona servicios técnicos.">
+  <title>Mantenimiento y Soluciones</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon-512.png">
+  <link rel="apple-touch-icon" href="./icon-512.png">
+  <link rel="stylesheet" href="./app-shell.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <a class="brand" href="#" aria-label="Mantenimiento y Soluciones, inicio" id="brandLink">
+        <img src="./icon-512.png" alt="" class="brand-logo">
+        <span class="brand-copy"><strong>Mantenimiento</strong><small>Y SOLUCIONES</small></span>
+      </a>
+      <div class="user-menu-wrap">
+        <button class="avatar-button" id="avatarButton" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="userMenu" aria-label="Menú de usuario">
+          <img id="avatarImage" alt="" hidden>
+          <span id="avatarInitials">U</span>
+        </button>
+        <div class="user-menu" id="userMenu" role="menu" hidden>
+          <div class="user-menu-head"><strong id="menuName">Usuario</strong><small id="menuEmail"></small></div>
+          <button type="button" role="menuitem" id="menuProfile">Mi perfil</button>
+          <button type="button" role="menuitem" id="menuInstall" hidden>Instalar la app</button>
+          <button type="button" role="menuitem" id="menuLogout" class="danger">Cerrar sesión</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-main" id="appMain" tabindex="-1">
+      <aside class="install-banner" id="installBanner" hidden>
+        <div><strong>Instale la app</strong><p id="installText">Tenga Mantenimiento y Soluciones en su pantalla de inicio.</p></div>
+        <div class="install-actions">
+          <button type="button" class="button-primary" id="installNow">Instalar</button>
+          <button type="button" class="icon-button" id="installClose" aria-label="Cerrar aviso">×</button>
+        </div>
+      </aside>
+
+      <section class="view" data-view="inicio" hidden>
+        <div class="welcome-row">
+          <div><p class="eyebrow">PANEL DE SERVICIOS</p><h1>Hola, <span id="userName">bienvenido</span></h1><p class="muted">¿Qué necesitas resolver hoy?</p></div>
+          <span class="status-dot" aria-label="Servicio en línea"></span>
+        </div>
+        <button class="primary-action" type="button" id="openRequest">
+          <span class="action-plus" aria-hidden="true">+</span>
+          <span><strong>Solicitar un servicio</strong><small>Cuéntanos qué necesitas</small></span>
+          <span class="action-arrow" aria-hidden="true">›</span>
+        </button>
+        <section class="request-form-card" id="requestFormCard" hidden>
+          <div class="section-heading"><div><p class="eyebrow">NUEVA ORDEN</p><h2>Solicitar servicio</h2></div><button class="icon-button" type="button" id="closeRequest" aria-label="Cerrar formulario">×</button></div>
+          <form id="requestForm">
+            <label for="serviceType">Tipo de servicio</label>
+            <select id="serviceType" required></select>
+            <label for="serviceDescription">Describe lo que necesitas</label>
+            <textarea id="serviceDescription" rows="3" maxlength="1200" required></textarea>
+            <label for="serviceAddress">Dirección del servicio</label>
+            <input id="serviceAddress" autocomplete="street-address" placeholder="Calle, número, barrio, ciudad" required>
+            <label for="serviceDate">Fecha preferida <span class="optional">(opcional)</span></label>
+            <input id="serviceDate" type="date">
+            <p class="form-error" id="requestError" role="alert"></p>
+            <button class="button-primary" id="submitRequest" type="submit">Enviar solicitud</button>
+          </form>
+        </section>
+        <div class="section-heading"><div><p class="eyebrow">ACTIVIDAD</p><h2>Mis servicios</h2></div><span class="counter" id="requestCount">0</span></div>
+        <p class="inline-message" id="requestMessage" role="status">Cargando…</p>
+        <div id="requestList" class="request-list"></div>
+      </section>
+
+      <section class="view" data-view="tecnicos" hidden>
+        <p class="eyebrow">EQUIPO</p><h1>Técnicos</h1>
+        <p class="muted">Quiénes están disponibles y cómo los califican.</p>
+        <p class="inline-message" id="techMessage" role="status"></p>
+        <div id="techList" class="request-list"></div>
+      </section>
+
+      <section class="view" data-view="ordenes" hidden>
+        <p class="eyebrow">PANEL DEL TÉCNICO</p><h1>Órdenes de servicio</h1>
+        <div id="techPicker" hidden>
+          <label for="techSelect" class="picker-label">Ver el panel de:</label>
+          <select id="techSelect"></select>
+        </div>
+        <p class="inline-message" id="ordersMessage" role="status">Cargando…</p>
+        <div id="ordersList" class="request-list"></div>
+      </section>
+
+      <section class="view" data-view="mapa" hidden>
+        <p class="eyebrow">UBICACIONES</p><h1>Mapa de servicios</h1>
+        <p class="muted">Servicios activos con su dirección.</p>
+        <div id="map" class="map-box" role="region" aria-label="Mapa de servicios"></div>
+        <p class="inline-message" id="mapMsg" role="status"></p>
+        <div id="mapList" class="request-list"></div>
+      </section>
+
+      <section class="view" data-view="perfil" hidden>
+        <p class="eyebrow">TU CUENTA</p><h1>Mi perfil</h1>
+        <article class="surface-card profile-card">
+          <div class="profile-avatar" id="profileInitials">U</div>
+          <h2 id="profileName">Usuario</h2>
+          <p class="muted" id="profileEmail"></p>
+          <span class="role-pill" id="profileRole">Cliente</span>
+        </article>
+        <article class="surface-card profile-details">
+          <div class="detail-row"><span>Teléfono</span><strong id="profilePhone">No registrado</strong></div>
+          <div class="detail-row"><span>Dirección</span><strong id="profileAddressDetail">No registrada</strong></div>
+          <div class="detail-row"><span>Red social</span><strong id="profileSocial">No registrada</strong></div>
+        </article>
+        <button class="button-secondary" id="logoutButton" type="button">Cerrar sesión</button>
+        <p class="inline-message" id="profileMessage" role="status"></p>
+      </section>
+
+      <section class="view" data-view="admin" hidden>
+        <p class="eyebrow">GESTIÓN INTERNA</p><h1>Administración</h1>
+        <div class="stat-grid" id="adminStats"></div>
+        <a class="button-primary button-link" href="./admin.html">Abrir panel de administración ↗</a>
+        <button class="button-secondary" type="button" id="goOrders">Ver panel del técnico</button>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button class="nav-item" type="button" data-view-target="inicio" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></button>
+      <button class="nav-item" type="button" data-view-target="admin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Admin</span></button>
+      <button class="nav-item" type="button" data-view-target="ordenes" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10M9 12h10M9 19h10M4 5h.01M4 12h.01M4 19h.01"/></svg><span>Órdenes</span></button>
+      <button class="nav-item" type="button" data-view-target="tecnicos" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.7 6.3 3 3-8.4 8.4H6.3v-3zM13 8l3 3"/></svg><span>Técnicos</span></button>
+      <button class="nav-item" type="button" data-view-target="mapa" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg><span>Mapa</span></button>
+      <button class="nav-item" type="button" data-view-target="perfil" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Perfil</span></button>
+    </nav>
+  </div>
+
+  <script type="module" src="./app-shell.js"></script>
+</body>
+</html>

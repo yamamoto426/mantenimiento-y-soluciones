@@ -64,6 +64,7 @@
         <button id="tab-sol" class="tab-btn active" role="tab">Solicitudes</button>
         <button id="tab-cli" class="tab-btn" role="tab">Clientes</button>
         <button id="tab-tec" class="tab-btn" role="tab">Técnicos</button>
+        <button id="tab-reg" class="tab-btn" role="tab">Registro</button>
       </div>
 
       <!-- Solicitudes -->
@@ -82,6 +83,17 @@
       <div id="sec-tecnicos" class="hidden">
         <div id="tecnicos-list">Cargando técnicos...</div>
       </div>
+
+      <!-- Registro de actividad -->
+      <div id="sec-registro" class="hidden">
+        <div id="reg-filtros" class="chips"></div>
+        <div id="registro-list">Cargando registro...</div>
+        <div class="card-item">
+          <strong>Datos de prueba</strong>
+          <p class="suave" style="margin:6px 0 10px">Crea 3 clientes, 1 técnico y 3 servicios de ejemplo (marcados como prueba) para probar la app. Se pueden borrar de una vez.</p>
+          <div class="fila"><button class="action orange" id="demo-crear">Cargar datos de prueba</button><button class="action red" id="demo-borrar">Borrar datos de prueba</button></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -90,7 +102,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-    import { getFirestore, collection, doc, updateDoc, setDoc, deleteDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+    import { getFirestore, collection, doc, updateDoc, setDoc, deleteDoc, addDoc, getDocs, where, limit, serverTimestamp, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBbT0OJaSRvLExVj1922tkxAbxl_f-IE4s",
@@ -137,7 +149,7 @@
     const falla = (e) => alert("No se pudo guardar: " + (e.code || e.message));
 
     /* ---------- Pestañas ---------- */
-    const TABS = { sol: "sec-solicitudes", cli: "sec-clientes", tec: "sec-tecnicos" };
+    const TABS = { sol: "sec-solicitudes", cli: "sec-clientes", tec: "sec-tecnicos", reg: "sec-registro" };
     function verTab(k) {
       Object.keys(TABS).forEach(t => {
         $("tab-" + t).classList.toggle("active", t === k);
@@ -214,6 +226,11 @@
         renderTodo();
         sincronizarTecnicos();
       }, errorEscucha("solicitudes-list")));
+
+      detener.push(onSnapshot(query(collection(db, "registro"), orderBy("creado", "desc"), limit(200)), snap => {
+        registroItems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderRegistro();
+      }, errorEscucha("registro-list")));
     }
 
     /* ---------- Estadísticas y publicación de técnicos ---------- */
@@ -365,6 +382,7 @@
               estado: div.querySelector(".sel-estado").value
             });
             aviso("Guardado: " + cNombre);
+            registrar("asignacion", s.id, `${s.tipo}: técnico ${cNombre}, estado ${div.querySelector(".sel-estado").value.replace("_", " ")}`);
           } catch (e) { falla(e); }
         };
 
@@ -378,6 +396,7 @@
               fechaPreferida: div.querySelector(".ed-fecha").value || ""
             });
             aviso("Datos actualizados");
+            registrar("edicion", s.id, `${s.tipo}: datos editados por el administrador`);
           } catch (e) { falla(e); }
         };
 
@@ -386,6 +405,7 @@
           try {
             await deleteDoc(doc(db, "solicitudes", s.id));
             aviso("Solicitud eliminada");
+            registrar("eliminada", s.id, `${s.tipo} de ${s.clienteNombre || "cliente"} eliminada`);
           } catch (e) { falla(e); }
         };
 
@@ -448,6 +468,7 @@
             await updateDoc(doc(db, "usuarios", u.id), { rol: "contratista" });
             ultimoSync.delete(u.id);
             aviso("Ahora es técnico");
+            registrar("rol", "", `${u.nombre || "Usuario"} ahora es técnico`);
           } catch (e) { falla(e); }
         };
 
@@ -476,7 +497,7 @@
                 Órdenes activas: <strong>${st.activas}</strong> · Terminadas: <strong>${st.hechas}</strong>
               </small>
             </div>
-            <button class="action btn-rol">Pasar a cliente</button>
+            <div class="fila" style="flex:0 0 auto"><a class="action orange" style="text-decoration:none" href="./app-shell.html?tecnico=${esc(u.id)}#ordenes">Ver panel</a><button class="action btn-rol">Pasar a cliente</button></div>
           </div>
         `;
 
@@ -488,6 +509,7 @@
             await setDoc(doc(db, "tecnicos", u.id), { activo: false }, { merge: true });
             ultimoSync.delete(u.id);
             aviso("Ahora es cliente");
+            registrar("rol", "", `${u.nombre || "Usuario"} ahora es cliente`);
           } catch (e) { falla(e); }
         };
 
@@ -495,7 +517,86 @@
       });
     }
 
-    $("btn-logout").onclick = () => signOut(auth);
+    /* ---------- Registro de actividad ---------- */
+    let registroItems = [];
+    let filtroReg = "todo";
+    const ICONOS = { creada: "🆕", asignacion: "👷", estado: "🔄", calificacion: "⭐", edicion: "✏️", eliminada: "🗑️", rol: "🔑" };
+
+    async function registrar(tipo, solicitudId, detalle) {
+      try {
+        await addDoc(collection(db, "registro"), {
+          tipo, solicitudId: solicitudId || "", detalle,
+          actorId: auth.currentUser.uid, actorNombre: "Administrador", actorEmail: auth.currentUser.email,
+          creado: serverTimestamp()
+        });
+      } catch (e) { console.error("registro:", e); }
+    }
+
+    function renderRegistro() {
+      const filtros = [["todo", "Todo"], ["servicios", "Servicios"], ["calificaciones", "Calificaciones"]];
+      $("reg-filtros").innerHTML = filtros.map(([k, t]) => `<button type="button" class="chip ${filtroReg === k ? "active" : ""}" data-k="${k}">${t}</button>`).join("");
+      $("reg-filtros").querySelectorAll(".chip").forEach(b => { b.onclick = () => { filtroReg = b.dataset.k; renderRegistro(); }; });
+      const items = registroItems.filter(r => filtroReg === "todo" || (filtroReg === "calificaciones" ? r.tipo === "calificacion" : r.tipo !== "calificacion" && r.tipo !== "rol"));
+      $("registro-list").innerHTML = items.length ? items.map(r => `
+        <div class="card-item">
+          <strong>${ICONOS[r.tipo] || "•"} ${esc(r.detalle)}</strong><br>
+          <small class="suave">${esc(r.actorNombre || r.actorEmail)} · ${r.creado && r.creado.toDate ? esc(r.creado.toDate().toLocaleString("es", { dateStyle: "medium", timeStyle: "short" })) : "Ahora"}</small>
+        </div>`).join("") : "<p>Todavía no hay actividad registrada.</p>";
+    }
+
+    /* ---------- Datos de prueba ---------- */
+    const DEMO_USUARIOS = [
+      { id: "demo_cliente_1", nombre: "Ana Torres (prueba)", email: "ana.prueba@example.com", telefono: "3001112233", direccion: "Carrera 27 # 45-10, Cabecera del Llano, Bucaramanga", rol: "cliente" },
+      { id: "demo_cliente_2", nombre: "Carlos Mejía (prueba)", email: "carlos.prueba@example.com", telefono: "3002223344", direccion: "Calle 36 # 19-20, Centro, Bucaramanga", rol: "cliente" },
+      { id: "demo_cliente_3", nombre: "Laura Rojas (prueba)", email: "laura.prueba@example.com", telefono: "3003334455", direccion: "Carrera 33 # 105-20, Cañaveral, Floridablanca", rol: "cliente" },
+      { id: "demo_tecnico_1", nombre: "Técnico de prueba", email: "tecnico.prueba@example.com", telefono: "3004445566", rol: "contratista" }
+    ];
+    const DEMO_SOLICITUDES = [
+      { id: "demo_sol_1", cliente: 0, tipo: "Plomería", descripcion: "Fuga de agua en el lavamanos del baño principal.", lat: 7.1115, lng: -73.1095, estado: "pendiente", tecnico: false },
+      { id: "demo_sol_2", cliente: 1, tipo: "Aires acondicionados", descripcion: "Mantenimiento de dos aires tipo split en oficina.", lat: 7.1193, lng: -73.1227, estado: "en_proceso", tecnico: true },
+      { id: "demo_sol_3", cliente: 2, tipo: "Carpintería", descripcion: "Instalación de puerta de closet y ajuste de bisagras.", lat: 7.0770, lng: -73.0950, estado: "completada", tecnico: true, calificacion: 5 }
+    ];
+
+    $("demo-crear").onclick = async () => {
+      if (!confirm("¿Cargar los datos de prueba?")) return;
+      try {
+        for (const u of DEMO_USUARIOS) {
+          const { id, ...datos } = u;
+          await setDoc(doc(db, "usuarios", id), { ...datos, demo: true, creado: serverTimestamp() });
+        }
+        const tec = DEMO_USUARIOS[3];
+        for (const s of DEMO_SOLICITUDES) {
+          const c = DEMO_USUARIOS[s.cliente];
+          const dato = {
+            clienteId: c.id, clienteEmail: c.email, clienteNombre: c.nombre, clienteTelefono: c.telefono,
+            tipo: s.tipo, descripcion: s.descripcion, direccion: c.direccion, lat: s.lat, lng: s.lng,
+            fechaPreferida: "", estado: s.estado,
+            contratistaId: s.tecnico ? tec.id : "", contratistaNombre: s.tecnico ? tec.nombre : "Sin asignar",
+            demo: true, creado: serverTimestamp()
+          };
+          if (s.calificacion) { dato.calificacion = s.calificacion; dato.calificadoEn = serverTimestamp(); }
+          await setDoc(doc(db, "solicitudes", s.id), dato);
+        }
+        registrar("rol", "", "Datos de prueba cargados (3 clientes, 1 técnico, 3 servicios)");
+        aviso("Datos de prueba cargados");
+      } catch (e) { falla(e); }
+    };
+
+    $("demo-borrar").onclick = async () => {
+      if (!confirm("¿Borrar todos los datos de prueba?")) return;
+      try {
+        for (const col of ["solicitudes", "usuarios"]) {
+          const snap = await getDocs(query(collection(db, col), where("demo", "==", true)));
+          for (const d of snap.docs) await deleteDoc(d.ref);
+        }
+        await deleteDoc(doc(db, "tecnicos", "demo_tecnico_1"));
+        ultimoSync.delete("demo_tecnico_1");
+        registrar("eliminada", "", "Datos de prueba borrados");
+        aviso("Datos de prueba borrados");
+      } catch (e) { falla(e); }
+    };
+
+    $("btn-logout").onclick = async () => { await signOut(auth); location.replace("./bienvenida.html"); };
   </script>
 </body>
 </html>

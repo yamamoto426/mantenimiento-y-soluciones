@@ -117,15 +117,15 @@ const firebaseConfig = {
 };
 
 /* 2) Página a la que va el cliente cuando ya está registrado. */
-const PAGINA_PRINCIPAL = "index.html";
+const PAGINA_PRINCIPAL = "app-shell.html";
 const ADMIN_EMAIL = "luiscarlos0528@gmail.com";
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged }
-  from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import * as FA from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
+const { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } = FA;
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);   // la sesión queda guardada en el dispositivo: el cliente no vuelve a iniciar sesión
 const db = getFirestore(app);
@@ -150,24 +150,45 @@ onAuthStateChanged(auth, async user => {
   } catch (e) {
     console.error(e);
     mostrar("vistaBienvenida");
-    $("msgLogin").textContent = "No pudimos cargar su perfil. Revise su conexión e intente de nuevo.";
+    $("msgLogin").textContent = "No pudimos cargar su perfil (" + (e.code || e.message) + "). Intente de nuevo.";
   }
 });
 
+const aviso = t => { $("msgLogin").textContent = t; };
+
 $("btnGoogle").addEventListener("click", async () => {
-  $("msgLogin").textContent = "";
+  aviso("Abriendo Google…");
   $("btnGoogle").disabled = true;
+  const espera = setTimeout(() => {
+    $("btnGoogle").disabled = false;
+    aviso("Google está tardando. Desactive los Escudos de Brave para este sitio (ícono del león) o ábrala en Chrome, y toque el botón otra vez.");
+  }, 20000);
+  const proveedor = new GoogleAuthProvider();
   try {
-    await signInWithPopup(auth, new GoogleAuthProvider());
+    await signInWithPopup(auth, proveedor);
+    aviso("");
   } catch (e) {
     console.error(e);
-    $("msgLogin").textContent = e.code === "auth/popup-closed-by-user"
-      ? "Cerró la ventana de Google antes de terminar. Toque el botón para intentar de nuevo."
-      : "No pudimos iniciar sesión con Google. Intente de nuevo.";
+    if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment"].includes(e.code) && FA.signInWithRedirect) {
+      aviso("Redirigiendo a Google…");
+      try { await FA.signInWithRedirect(auth, proveedor); return; } catch (e2) { e = e2; }
+    }
+    const textos = {
+      "auth/popup-closed-by-user": "Cerró la ventana de Google antes de terminar. Toque el botón para intentar de nuevo.",
+      "auth/unauthorized-domain": "Este dominio no está autorizado en Firebase Authentication.",
+      "auth/network-request-failed": "Falla de conexión. Revise su internet o los Escudos de Brave."
+    };
+    aviso(textos[e.code] || ("No pudimos iniciar sesión con Google (" + (e.code || e.message) + ")."));
   } finally {
+    clearTimeout(espera);
     $("btnGoogle").disabled = false;
   }
 });
+
+// Si volvió de una redirección de Google con error, se muestra en pantalla.
+if (FA.getRedirectResult) {
+  FA.getRedirectResult(auth).catch(e => aviso("No pudimos iniciar sesión con Google (" + (e.code || e.message) + ")."));
+}
 
 $("formRegistro").addEventListener("submit", async ev => {
   ev.preventDefault();

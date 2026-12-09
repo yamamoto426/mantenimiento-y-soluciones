@@ -7,8 +7,8 @@ Funciona sin servidor propio: el sitio se publica en **GitHub Pages** y los dato
 ## Qué puede hacer cada rol
 
 **Cliente**
-- Entra con Google (o con correo y contraseña) y completa su registro: nombre, teléfono, correo, dirección con ubicación y red social (opcional).
-- Pide servicios, ve su avance (Recibida → Técnico asignado → En proceso → Finalizada), el técnico que lo atiende con sus estrellas y los técnicos disponibles.
+- Pide su servicio y se registra en un solo paso: toca un servicio, completa un formulario (servicio, qué necesita, nombre, teléfono y dirección) y envía. El registro se hace automáticamente al enviar, con Google o con correo y contraseña. La dirección se ubica sola o con el botón «Usar mi ubicación actual».
+- Ve su avance (Recibida → Técnico asignado → En proceso → Finalizada), el técnico que lo atiende con sus estrellas y los técnicos disponibles.
 - Califica el servicio una sola vez cuando está finalizado.
 - Edita sus propios datos en **Mi perfil → Editar mis datos**.
 - Solo ve sus propias solicitudes.
@@ -27,7 +27,7 @@ Funciona sin servidor propio: el sitio se publica en **GitHub Pages** y los dato
 
 | Archivo | Para qué sirve |
 |---|---|
-| `bienvenida.html` | Pantalla de entrada: Google, ingreso y registro del cliente. Es la `start_url` de la PWA. |
+| `bienvenida.html` | Pantalla de entrada: el cliente pide su servicio y se registra en el mismo paso; también entrada con Google. Es la `start_url` de la PWA. |
 | `index.html` | Ingreso y registro con correo y contraseña. |
 | `app-shell.html`, `app-shell.css`, `app-shell.js` | Portal principal para los tres roles (las vistas cambian según el rol). |
 | `admin.html` | Panel de administración completo. |
@@ -56,6 +56,9 @@ Lo que protege los datos son las **reglas de Firestore**, no el código de la p�
 - Un técnico solo puede cambiar el estado de sus órdenes.
 - Cada usuario solo puede editar de su perfil: nombre, teléfono, dirección, red social y ubicación. Las reglas validan tipo y tamaño de cada campo y bloquean cualquier otro (rol, uid, etc.).
 - Cada edición de perfil queda en el registro de actividad.
+- Al enviar su primera solicitud, el registro del cliente, la solicitud y la entrada del registro de actividad se guardan en una sola operación: se guardan los tres o ninguno.
+- Mientras el cliente se autentica, los datos del pedido se guardan en su navegador un máximo de 15 minutos (nunca la contraseña) y se borran al terminar. Un borrador vencido se ignora.
+- Técnicos y administrador que entren por ese formulario van directo al portal; no se les crea solicitud.
 - El registro de actividad no se puede firmar a nombre de otra persona.
 - El administrador se identifica por correo (constante `ADMIN_EMAIL` en `app-shell.js`, `admin.html` y `bienvenida.html`, y en `firestore.rules`). Si cambia ese correo, hay que cambiarlo en esos cuatro sitios.
 - Antes de activar `email_verified` en `isAdmin()` (línea comentada en las reglas), verifique el correo del administrador o entre siempre con Google; si no, quedará sin acceso.
@@ -104,6 +107,7 @@ Suba los archivos al repositorio y **aumente el número de `CACHE_NAME` en `sw.j
 ## Pendientes conocidos
 
 - Actualizar las coordenadas cuando el administrador edita una dirección desde el panel.
+- Limitar solicitudes masivas (por ejemplo con Firebase App Check), ahora que cualquiera puede pedir un servicio con solo una cuenta de Google o de correo.
 - Retirar el botón de datos de prueba del panel admin antes de operar con clientes reales.
 - Centralizar `ADMIN_EMAIL` en un solo archivo.
 - Agregar inicio de sesión con Facebook.

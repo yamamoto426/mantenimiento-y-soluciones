@@ -466,7 +466,9 @@
       color: var(--muted);
     }
 
-    .reg-form input {
+    .reg-form input,
+    .reg-form textarea,
+    .reg-form select {
       font: inherit;
       padding: 12px 14px;
       border: 1.5px solid var(--border);
@@ -476,7 +478,9 @@
       width: 100%;
     }
 
-    .reg-form input:focus {
+    .reg-form input:focus,
+    .reg-form textarea:focus,
+    .reg-form select:focus {
       outline: none;
       border-color: var(--navy);
     }
@@ -568,6 +572,9 @@
       text-decoration: none;
     }
 
+    .reg-form textarea { resize: vertical; min-height: 84px; }
+    .msg.ok { color: var(--ok); }
+    .hero-secondary { font-family: inherit; }
     .oculto { display: none !important; }
 
     .cargando {
@@ -623,71 +630,66 @@
         <div class="hero">
           <span class="hero-pill">Servicio técnico confiable</span>
           <h1>Pida un servicio para su hogar en pocos pasos</h1>
-          <p>Un técnico verificado va hasta su casa u oficina. Usted pide, nosotros asignamos.</p>
+          <p>Un técnico verificado va hasta su casa u oficina. Usted pide, nosotros asignamos. Su registro se hace solo al enviar la solicitud.</p>
           <div class="hero-actions">
-            <button id="btnGoogle" class="hero-cta" type="button">
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#ffffff" d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z"/>
-              </svg>
-              Continuar con Google
-            </button>
-            <a href="./index.html" class="hero-secondary">Solicitar o entrar con correo</a>
+            <button id="btnPedir" class="hero-cta" type="button">Pedir un servicio ahora</button>
+            <button id="btnGoogle" class="hero-secondary" type="button">Ya tengo cuenta · Entrar con Google</button>
           </div>
           <p class="msg" id="msgLogin" role="alert" style="color:#ffd8bf;"></p>
         </div>
 
         <h2 class="section-title">Servicios disponibles</h2>
         <div class="services-grid">
-          <a href="./index.html" class="service-card">
+          <a href="#solicitar" class="service-card">
             <div class="service-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
             </div>
             <span class="service-name">Plomería</span>
           </a>
 
-          <a href="./index.html" class="service-card">
+          <a href="#solicitar" class="service-card">
             <div class="service-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
             </div>
             <span class="service-name">Electricidad</span>
           </a>
 
-          <a href="./index.html" class="service-card">
+          <a href="#solicitar" class="service-card">
             <div class="service-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg>
             </div>
             <span class="service-name">Aires acondicionados</span>
           </a>
 
-          <a href="./index.html" class="service-card">
+          <a href="#solicitar" class="service-card">
             <div class="service-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M14 4 4 14l6 6 10-10z"/><path d="m16 6 2 2"/><path d="m7 17 3 3"/></svg>
             </div>
             <span class="service-name">Instalaciones</span>
           </a>
 
-          <a href="./index.html" class="service-card">
+          <a href="#solicitar" class="service-card">
             <div class="service-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="m15 12-8.5 8.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m20.91 11.7-1.25-1.25c-.6-.6-.93-1.4-.93-2.25v-.86L16.01 4.6a5.56 5.56 0 0 0-3.94-1.64H9l.92.82A6.18 6.18 0 0 1 12 8.4v1.56l2 2h2.47l2.26 1.91"/></svg>
             </div>
             <span class="service-name">Carpintería</span>
           </a>
 
-          <a href="./index.html" class="service-card">
+          <a href="#solicitar" class="service-card">
             <div class="service-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg>
             </div>
             <span class="service-name">Lavado de muebles</span>
           </a>
 
-          <a href="./index.html" class="service-card">
+          <a href="#solicitar" class="service-card">
             <div class="service-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3"/><path d="M2 11v5a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v2H6v-2a2 2 0 0 0-4 0Z"/><path d="M4 18v2"/><path d="M20 18v2"/></svg>
             </div>
             <span class="service-name">Tapicería</span>
           </a>
 
-          <a href="./index.html" class="service-card">
+          <a href="#solicitar" class="service-card">
             <div class="service-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
             </div>
@@ -700,15 +702,15 @@
           <div class="step-card">
             <div class="step-num">1</div>
             <div class="step-body">
-              <strong>Regístrese una sola vez</strong>
-              <p>Entre con Google y complete sus datos de contacto y ubicación.</p>
+              <strong>Elija el servicio</strong>
+              <p>Toque el servicio que necesita y cuéntenos qué pasa.</p>
             </div>
           </div>
           <div class="step-card">
             <div class="step-num">2</div>
             <div class="step-body">
-              <strong>Elija el servicio</strong>
-              <p>Seleccione el servicio y cuéntenos qué necesita.</p>
+              <strong>Deje sus datos y envíe</strong>
+              <p>Se registra automáticamente al enviar, sin pasos extra.</p>
             </div>
           </div>
           <div class="step-card">
@@ -723,6 +725,45 @@
         <footer class="footer-note">
           ¿Ya tiene cuenta con correo y contraseña? <a href="./index.html">Inicie sesión aquí</a>
         </footer>
+      </section>
+
+      <section id="vistaSolicitud" class="oculto">
+        <div class="reg-card">
+          <span class="hero-pill" style="margin-bottom:10px;">Un solo paso</span>
+          <h1>Pida su servicio</h1>
+          <p>Complete estos datos y envíe. Su registro se hace automáticamente, sin pasos extra.</p>
+          <form id="formSolicitud" class="reg-form" novalidate>
+            <label>Servicio
+              <select id="sTipo" name="tipo" required></select>
+            </label>
+            <label>¿Qué necesita?
+              <textarea id="sDesc" name="descripcion" rows="3" maxlength="500" placeholder="Ej. Fuga de agua en el lavamanos de la cocina" required></textarea>
+            </label>
+            <label>Nombre completo
+              <input id="sNombre" name="nombre" autocomplete="name" maxlength="80" required>
+            </label>
+            <label>Teléfono
+              <input id="sTelefono" name="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="Ej. 3150000000" required>
+            </label>
+            <label>Dirección del servicio
+              <input id="sDireccion" name="direccion" autocomplete="street-address" maxlength="200" placeholder="Calle/Carrera, barrio, ciudad" required>
+            </label>
+            <button type="button" id="btnSUbicacion" class="btn-geo">📍 Usar mi ubicación actual</button>
+            <p id="sEstadoUbicacion" class="geo-status">Si no activa la ubicación, la buscaremos con la dirección escrita.</p>
+            <div id="sCamposCorreo" class="reg-form oculto">
+              <label>Correo
+                <input id="sCorreo" type="email" autocomplete="email" maxlength="120">
+              </label>
+              <label>Contraseña <small>(mínimo 6 caracteres)</small>
+                <input id="sClave" type="password" autocomplete="new-password" minlength="6" maxlength="128">
+              </label>
+            </div>
+            <button class="btn-save" id="btnSEnviar" type="submit">Enviar solicitud con Google</button>
+            <p class="msg" id="sMsg" role="alert"></p>
+          </form>
+          <button id="btnSCorreo" class="btn-switch-google" type="button">Prefiero usar correo y contraseña</button>
+          <button id="btnSVolver" class="btn-switch-google" type="button" style="margin-top:8px;">← Volver</button>
+        </div>
       </section>
 
       <section id="vistaRegistro" class="oculto">
@@ -775,7 +816,7 @@
 
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import * as FA from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, serverTimestamp }
+    import { getFirestore, doc, collection, getDoc, setDoc, writeBatch, serverTimestamp }
       from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
     const { GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } = FA;
@@ -891,7 +932,7 @@
 
     /* --- Sesión y perfil --- */
     const mostrar = id => {
-      ["vistaCarga", "vistaBienvenida", "vistaRegistro"].forEach(v => $(v).classList.toggle("oculto", v !== id));
+      ["vistaCarga", "vistaBienvenida", "vistaSolicitud", "vistaRegistro"].forEach(v => $(v).classList.toggle("oculto", v !== id));
     };
 
     let usuario = null;
@@ -899,10 +940,14 @@
     onAuthStateChanged(auth, async user => {
       usuario = user;
       if (!user) { mostrar("vistaBienvenida"); return; }
-      if (user.email === ADMIN_EMAIL) { location.replace(PAGINA_PRINCIPAL); return; }
+      if (user.email === ADMIN_EMAIL) { borrarBorrador(); location.replace(PAGINA_PRINCIPAL); return; }
       try {
         const snap = await getDoc(doc(db, "usuarios", user.uid));
         const d = snap.exists() ? snap.data() : null;
+        if (d && d.rol === "contratista") { borrarBorrador(); location.replace(PAGINA_PRINCIPAL); return; }
+        // Si venía pidiendo un servicio, se registra y se envía en un solo paso
+        const borrador = leerBorrador();
+        if (borrador) { await completarSolicitud(user, d, borrador); return; }
         const perfilCompleto = d && d.nombre && d.telefono && (d.email || d.correo) && d.direccion;
         if (perfilCompleto) {
           location.replace(PAGINA_PRINCIPAL);
@@ -926,7 +971,10 @@
       }
     });
 
-    const aviso = t => { $("msgLogin").textContent = t; };
+    const aviso = t => {
+      const enSolicitud = !$("vistaSolicitud").classList.contains("oculto");
+      $(enSolicitud ? "sMsg" : "msgLogin").textContent = t;
+    };
     const setBotonesGoogleDisabled = estado => {
       $("btnGoogle").disabled = estado;
       $("btnGoogleTop").disabled = estado;
@@ -948,11 +996,12 @@
       try {
         await signInWithPopup(auth, proveedor);
         aviso("");
+        return true;
       } catch (e) {
         console.error(e);
         if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment"].includes(e.code) && FA.signInWithRedirect) {
           aviso("Redirigiendo a Google…");
-          try { await FA.signInWithRedirect(auth, proveedor); return; } catch (e2) { e = e2; }
+          try { await FA.signInWithRedirect(auth, proveedor); return "redirect"; } catch (e2) { e = e2; }
         }
         const textos = {
           "auth/popup-closed-by-user": "Cerró la ventana de Google antes de terminar. Toque el botón para intentar de nuevo.",
@@ -960,6 +1009,7 @@
           "auth/network-request-failed": "Falla de conexión. Revise su internet."
         };
         aviso(textos[e.code] || ("No pudimos iniciar sesión con Google (" + (e.code || e.message) + ")."));
+        return false;
       } finally {
         clearTimeout(espera);
         setBotonesGoogleDisabled(false);
@@ -976,7 +1026,7 @@
     });
 
     if (FA.getRedirectResult) {
-      FA.getRedirectResult(auth).catch(e => aviso("No pudimos iniciar sesión con Google (" + (e.code || e.message) + ")."));
+      FA.getRedirectResult(auth).catch(e => { borrarBorrador(); aviso("No pudimos iniciar sesión con Google (" + (e.code || e.message) + ")."); });
     }
 
     $("formRegistro").addEventListener("submit", async ev => {
@@ -1020,6 +1070,221 @@
         $("msgForm").textContent = "No se pudo guardar (" + (e.code || e.message) + "). Intente de nuevo.";
         $("btnGuardar").disabled = false;
       }
+    });
+
+    /* ===== Pedir un servicio y registrarse en un solo paso ===== */
+    const SERVICIOS = ["Plomería", "Electricidad", "Aires acondicionados", "Instalaciones", "Carpintería", "Lavado de muebles", "Tapicería", "Jardinería"];
+    const CLAVE_BORRADOR = "ms_borrador_solicitud";
+    const VIDA_BORRADOR_MS = 15 * 60 * 1000; // el borrador caduca a los 15 minutos
+    let coordsSolicitud = null; // GPS tomado en este formulario
+    let modoCorreo = false;
+    let completando = false;
+
+    $("sTipo").innerHTML = '<option value="">Elija un servicio</option>' + SERVICIOS.map(s => `<option>${s}</option>`).join("");
+
+    // El borrador solo guarda los datos del pedido (nunca contraseñas) y se borra al terminar.
+    const guardarBorrador = b => { try { localStorage.setItem(CLAVE_BORRADOR, JSON.stringify({ ...b, ts: Date.now() })); } catch {} };
+    const borrarBorrador = () => { try { localStorage.removeItem(CLAVE_BORRADOR); } catch {} };
+    const leerBorrador = () => {
+      try {
+        const b = JSON.parse(localStorage.getItem(CLAVE_BORRADOR) || "null");
+        if (!b || !b.ts || Date.now() - b.ts > VIDA_BORRADOR_MS) { borrarBorrador(); return null; }
+        return b;
+      } catch { return null; }
+    };
+
+    const cacheGeo = (() => { try { return JSON.parse(localStorage.getItem("ms_geo") || "{}"); } catch { return {}; } })();
+    async function geocodificar(direccion, ms = 5000) {
+      if (cacheGeo[direccion]) return cacheGeo[direccion];
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), ms);
+      try {
+        const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=co&q=" + encodeURIComponent(direccion), { signal: ctl.signal, headers: { "Accept-Language": "es" } });
+        const j = await r.json();
+        if (j[0]) {
+          cacheGeo[direccion] = [Number(j[0].lat), Number(j[0].lon)];
+          try { localStorage.setItem("ms_geo", JSON.stringify(cacheGeo)); } catch {}
+          return cacheGeo[direccion];
+        }
+      } catch (e) { } finally { clearTimeout(tm); }
+      return null;
+    }
+
+    const msgSolicitud = (t, ok = false) => { $("sMsg").textContent = t; $("sMsg").classList.toggle("ok", ok); };
+    const etiquetaEnviar = () => usuario ? "Enviar solicitud" : modoCorreo ? "Enviar y crear mi cuenta" : "Enviar solicitud con Google";
+    function ocupadoSolicitud(si, texto) {
+      $("btnSEnviar").disabled = si; $("btnSCorreo").disabled = si;
+      $("btnSEnviar").textContent = si ? texto : etiquetaEnviar();
+    }
+
+    function leerFormSolicitud() {
+      return {
+        tipo: $("sTipo").value, descripcion: $("sDesc").value.trim(),
+        nombre: $("sNombre").value.trim(), telefono: $("sTelefono").value.trim(),
+        direccion: $("sDireccion").value.trim(),
+        lat: coordsSolicitud ? coordsSolicitud.lat : null, lng: coordsSolicitud ? coordsSolicitud.lng : null,
+        gps: !!coordsSolicitud
+      };
+    }
+    function validarSolicitud(b) {
+      if (!SERVICIOS.includes(b.tipo)) return "Elija el servicio que necesita.";
+      if (b.descripcion.length < 5) return "Cuéntenos brevemente qué necesita.";
+      if (b.nombre.length < 3) return "Escriba su nombre completo.";
+      if (b.telefono.replace(/\D/g, "").length < 7) return "Escriba un teléfono válido para que el técnico lo contacte.";
+      if (b.direccion.length < 5) return "Escriba la dirección del servicio (calle, barrio y ciudad).";
+      return "";
+    }
+    function llenarFormSolicitud(b) {
+      $("sTipo").value = b.tipo || ""; $("sDesc").value = b.descripcion || "";
+      $("sNombre").value = b.nombre || ""; $("sTelefono").value = b.telefono || "";
+      $("sDireccion").value = b.direccion || "";
+      coordsSolicitud = (typeof b.lat === "number" && typeof b.lng === "number" && b.gps) ? { lat: b.lat, lng: b.lng } : null;
+    }
+    function abrirSolicitud(servicio) {
+      if (servicio) $("sTipo").value = servicio;
+      msgSolicitud("");
+      mostrar("vistaSolicitud");
+      window.scrollTo({ top: 0 });
+    }
+
+    $("btnPedir").addEventListener("click", () => abrirSolicitud(""));
+    document.querySelectorAll(".service-card").forEach(a => a.addEventListener("click", ev => {
+      ev.preventDefault();
+      abrirSolicitud(a.querySelector(".service-name").textContent.trim());
+    }));
+    $("btnSVolver").addEventListener("click", () => { msgSolicitud(""); mostrar("vistaBienvenida"); });
+
+    $("btnSCorreo").addEventListener("click", () => {
+      modoCorreo = !modoCorreo;
+      $("sCamposCorreo").classList.toggle("oculto", !modoCorreo);
+      $("btnSEnviar").textContent = etiquetaEnviar();
+      $("btnSCorreo").textContent = modoCorreo ? "Prefiero usar mi cuenta de Google" : "Prefiero usar correo y contraseña";
+      if (modoCorreo) $("sCorreo").focus();
+    });
+
+    $("btnSUbicacion").addEventListener("click", () => {
+      const estado = $("sEstadoUbicacion");
+      if (!navigator.geolocation) { estado.textContent = "Este navegador no soporta ubicación. Escriba su dirección."; estado.classList.remove("ok"); return; }
+      estado.textContent = "Solicitando permiso de ubicación…"; estado.classList.remove("ok");
+      navigator.geolocation.getCurrentPosition(
+        async pos => {
+          const { latitude, longitude } = pos.coords;
+          coordsSolicitud = { lat: latitude, lng: longitude };
+          if (!$("sDireccion").value.trim()) {
+            const dir = await obtenerDireccionDesdeCoordenadas(latitude, longitude);
+            $("sDireccion").value = (dir || `Lat ${latitude.toFixed(5)}, Lng ${longitude.toFixed(5)}`).slice(0, 200);
+          }
+          estado.textContent = `Ubicación activada (${latitude.toFixed(5)}, ${longitude.toFixed(5)}). Confirme o complete su dirección.`;
+          estado.classList.add("ok");
+        },
+        err => {
+          coordsSolicitud = null; estado.classList.remove("ok");
+          estado.textContent = err.code === err.PERMISSION_DENIED
+            ? "No se activó la ubicación. No hay problema: la buscaremos con la dirección escrita."
+            : "No se pudo obtener la ubicación. La buscaremos con la dirección escrita.";
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+      );
+    });
+
+    // Registra al cliente (si hace falta) y crea la solicitud, todo en una sola escritura
+    async function completarSolicitud(user, d, b) {
+      if (completando) return;
+      completando = true;
+      mostrar("vistaSolicitud");
+      llenarFormSolicitud(b);
+      $("btnSCorreo").classList.add("oculto"); $("sCamposCorreo").classList.add("oculto");
+      ocupadoSolicitud(true, "Enviando su solicitud…");
+      msgSolicitud("");
+      try {
+        const perfilCompleto = !!(d && d.nombre && d.telefono && (d.email || d.correo) && d.direccion);
+        let lat = b.lat, lng = b.lng;
+        if (typeof lat !== "number" || typeof lng !== "number") {
+          if (d && typeof d.lat === "number" && typeof d.lng === "number" && d.direccion === b.direccion) {
+            lat = d.lat; lng = d.lng;
+          } else {
+            const pos = await geocodificar(b.direccion);
+            if (!pos) throw Object.assign(new Error("sin ubicación"), { code: "sin-ubicacion" });
+            [lat, lng] = pos;
+          }
+        }
+        const nombre = perfilCompleto ? d.nombre : b.nombre;
+        const telefono = perfilCompleto ? d.telefono : b.telefono;
+        const lote = writeBatch(db);
+        if (!perfilCompleto) {
+          lote.set(doc(db, "usuarios", user.uid), {
+            nombre: b.nombre, telefono: b.telefono,
+            correo: user.email || "", email: user.email || "",
+            direccion: b.direccion, red: (d && d.red) || "",
+            lat, lng,
+            ...(b.gps ? { ubicacionVerificadaEn: serverTimestamp() } : {}),
+            rol: "cliente", uid: user.uid, creado: serverTimestamp()
+          }, { merge: true });
+        }
+        const refSolicitud = doc(collection(db, "solicitudes"));
+        lote.set(refSolicitud, {
+          clienteId: user.uid, clienteEmail: user.email || "",
+          clienteNombre: nombre, clienteTelefono: telefono,
+          tipo: b.tipo, descripcion: b.descripcion, direccion: b.direccion, lat, lng,
+          fechaPreferida: "", estado: "pendiente",
+          contratistaId: "", contratistaNombre: "Sin asignar", creado: serverTimestamp()
+        });
+        lote.set(doc(collection(db, "registro")), {
+          tipo: "creada", solicitudId: refSolicitud.id, detalle: `${b.tipo} solicitado en ${b.direccion}`,
+          actorId: user.uid, actorNombre: nombre, actorEmail: user.email || "", creado: serverTimestamp()
+        });
+        await lote.commit();
+        borrarBorrador();
+        msgSolicitud("✓ Solicitud enviada. Abriendo su cuenta…", true);
+        setTimeout(() => location.replace(PAGINA_PRINCIPAL), 900);
+      } catch (e) {
+        console.error(e);
+        msgSolicitud(e.code === "sin-ubicacion"
+          ? "No pudimos ubicar esa dirección. Escríbala con más detalle o use «Usar mi ubicación actual» y toque Enviar de nuevo."
+          : "No se pudo enviar (" + (e.code || e.message) + "). Toque Enviar para intentar de nuevo.");
+        ocupadoSolicitud(false);
+        completando = false;
+      }
+    }
+
+    $("formSolicitud").addEventListener("submit", async ev => {
+      ev.preventDefault();
+      msgSolicitud("");
+      const b = leerFormSolicitud();
+      const falta = validarSolicitud(b);
+      if (falta) { msgSolicitud(falta); return; }
+
+      // Ya hay sesión (por ejemplo, tras un reintento): se completa de inmediato
+      if (usuario) {
+        try {
+          const snap = await getDoc(doc(db, "usuarios", usuario.uid));
+          await completarSolicitud(usuario, snap.exists() ? snap.data() : null, b);
+        } catch (e) { msgSolicitud("No se pudo enviar (" + (e.code || e.message) + "). Intente de nuevo."); }
+        return;
+      }
+
+      if (modoCorreo) {
+        const correo = $("sCorreo").value.trim(), clave = $("sClave").value;
+        if (!/^\S+@\S+\.\S+$/.test(correo)) { msgSolicitud("El correo no parece válido. Revíselo."); return; }
+        if (clave.length < 6) { msgSolicitud("La contraseña debe tener al menos 6 caracteres."); return; }
+        guardarBorrador(b);
+        ocupadoSolicitud(true, "Creando su cuenta…");
+        try {
+          await FA.createUserWithEmailAndPassword(auth, correo, clave); // sigue en onAuthStateChanged
+        } catch (e) {
+          borrarBorrador(); ocupadoSolicitud(false);
+          msgSolicitud(e.code === "auth/email-already-in-use"
+            ? "Ese correo ya tiene cuenta. Toque «Ingresar» arriba para entrar."
+            : e.code === "auth/weak-password" ? "Elija una contraseña más segura (mínimo 6 caracteres)."
+            : "No pudimos crear la cuenta (" + (e.code || e.message) + ").");
+        }
+        return;
+      }
+
+      // Google: el selector se abre de inmediato; el envío continúa en onAuthStateChanged
+      guardarBorrador(b);
+      ocupadoSolicitud(true, "Abriendo Google…");
+      const r = await iniciarConGoogle(true);
+      if (r === false) { borrarBorrador(); ocupadoSolicitud(false); }
     });
   </script>
 </body>

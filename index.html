@@ -66,6 +66,7 @@
       messagingSenderId: "93047669926",
       appId: "1:93047669926:web:05b324b77904baa88e6067"
     });
+    try { await (await import("./appcheck.js")).activarAppCheck(app); } catch (e) { /* App Check opcional */ }
     const auth = getAuth(app);
     const db = getFirestore(app);
     const $ = id => document.getElementById(id);

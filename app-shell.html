@@ -10,6 +10,7 @@
   <link rel="icon" href="./logo-mantenimiento.png">
   <link rel="apple-touch-icon" href="./icon-512.png">
   <link rel="stylesheet" href="./app-shell.css">
+  <link rel="stylesheet" href="./orden-servicio.css">
 </head>
 <body>
   <div class="app-shell">
@@ -82,6 +83,15 @@
 
       <section class="view" data-view="ordenes" hidden>
         <p class="eyebrow">PANEL DEL TÉCNICO</p><h1>Órdenes de servicio</h1>
+        <details class="help-card" id="techHelp" hidden>
+          <summary>💡 ¿Cómo funciona? Tres pasos en cada trabajo</summary>
+          <ol>
+            <li><strong>Antes de empezar:</strong> toque <em>Iniciar trabajo</em> y, en <em>Orden de servicio y fotos</em>, tome 3 fotos del lugar.</li>
+            <li><strong>Durante el trabajo:</strong> anote qué encontró, los repuestos y la mano de obra. El total se calcula solo.</li>
+            <li><strong>Al terminar:</strong> tome 3 fotos del resultado, pida al cliente que firme con el dedo y toque <em>Marcar terminado</em>.</li>
+          </ol>
+          <button type="button" class="help-cerrar" id="techHelpClose">Entendido</button>
+        </details>
         <div id="techPicker" hidden>
           <label for="techSelect" class="picker-label">Ver el panel de:</label>
           <select id="techSelect"></select>

@@ -62,6 +62,7 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    try { await (await import("./appcheck.js")).activarAppCheck(app); } catch (e) { /* App Check opcional */ }
     const auth = getAuth(app);
     const db = getFirestore(app);
 

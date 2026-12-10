@@ -16,6 +16,8 @@ Funciona sin servidor propio: el sitio se publica en **GitHub Pages** y los dato
 **Técnico (contratista)**
 - Ve únicamente las órdenes que le asignaron, con su mapa.
 - Cambia el estado de sus órdenes a *En proceso* o *Completada*.
+- En cada orden abre la **Orden de servicio y fotos**: 3 fotos del antes, 3 del después, diagnóstico, repuestos, mano de obra, forma de pago, totales y firmas del cliente y del técnico. Se puede imprimir o guardar en PDF.
+- Cada orden le indica el siguiente paso, y antes de marcarla como terminada la app avisa con amabilidad qué falta (sin bloquearlo).
 - Edita sus propios datos en **Mi perfil → Editar mis datos**.
 - No puede reasignarse órdenes ni tocar calificaciones.
 
@@ -33,6 +35,8 @@ Funciona sin servidor propio: el sitio se publica en **GitHub Pages** y los dato
 | `admin.html` | Panel de administración completo. |
 | `contratistas.html` | Panel simple de técnicos (anterior al portal; el portal principal es `app-shell.html`). |
 | `firestore.rules` | Reglas de seguridad de Firestore (copia de referencia; ver «Seguridad»). |
+| `orden-servicio.js`, `orden-servicio.css` | Orden de servicio del técnico (formulario, fotos, firmas e impresión). Se carga solo al abrirla. |
+| `appcheck.js` | Firebase App Check, apagado hasta pegar la clave de reCAPTCHA (ver «App Check»). |
 | `sw.js`, `manifest.json` | Service worker y datos de instalación de la PWA. |
 | `logo-mantenimiento.png`, `icon-*.png` | Logo e íconos. |
 
@@ -43,6 +47,8 @@ Funciona sin servidor propio: el sitio se publica en **GitHub Pages** y los dato
 | `usuarios/{uid}` | Perfil: nombre, teléfono, correo, dirección, lat/lng, red social y `rol` (`cliente` o `contratista`). |
 | `tecnicos/{uid}` | Resumen público del técnico (nombre, promedio, total de calificaciones, disponibilidad). Sin correo ni teléfono. Lo publica el panel admin. |
 | `solicitudes/{id}` | Servicios pedidos: cliente, técnico asignado, tipo, descripción, dirección, estado y calificación. |
+| `solicitudes/{id}/orden/principal` | Orden de servicio: tipo de servicio, prioridad, diagnóstico, repuestos, mano de obra, cobro y firmas. |
+| `solicitudes/{id}/fotos/{antes1..despues3}` | Hasta 6 fotos (3 del antes y 3 del después), reducidas a JPEG en el celular y guardadas dentro de Firestore. |
 | `registro/{id}` | Historial de actividad (quién hizo qué). Solo lo lee el administrador. |
 
 ## Seguridad
@@ -62,9 +68,24 @@ Lo que protege los datos son las **reglas de Firestore**, no el código de la p�
 - El registro de actividad no se puede firmar a nombre de otra persona.
 - El administrador se identifica por correo (constante `ADMIN_EMAIL` en `app-shell.js`, `admin.html` y `bienvenida.html`, y en `firestore.rules`). Si cambia ese correo, hay que cambiarlo en esos cuatro sitios.
 - Antes de activar `email_verified` en `isAdmin()` (línea comentada en las reglas), verifique el correo del administrador o entre siempre con Google; si no, quedará sin acceso.
+- La orden de servicio y las fotos solo las leen y escriben el técnico asignado a esa solicitud y el administrador. Las reglas limitan los campos, los tamaños y los 6 espacios de foto, y solo aceptan JPEG.
+- Al eliminar una solicitud desde el panel admin se borran también su orden y sus fotos.
+- Las fotos viven en Firestore (≈ 100 a 200 KB cada una) para no depender de Cloud Storage. Con el uso, si el espacio gratuito se acerca al límite, conviene migrarlas a Cloud Storage.
 - La clave de API de Firebase es pública por diseño. Restrínjala al dominio del sitio en Google Cloud Console → APIs y servicios → Credenciales.
 - Todo dato de usuario que se muestra en pantalla pasa por `esc()` para evitar inyección de HTML.
 - Nunca suba al repositorio contraseñas, claves privadas ni cuentas de servicio.
+
+## App Check (opcional)
+
+App Check comprueba que las peticiones a Firebase vengan de **esta app** y no de un script que use la clave pública. Reduce el abuso automatizado (cuentas y solicitudes creadas por bots). **No** limita cuánto puede usar la app una persona real, y reCAPTCHA no es infalible.
+
+1. Cree una clave de sitio de reCAPTCHA (v3 o Enterprise) para el dominio `yamamoto426.github.io`.
+2. En Firebase Console → App Check, registre la app web con esa clave.
+3. Pegue la clave en `CLAVE_SITIO` de `appcheck.js` (y cambie `PROVEEDOR` a `"enterprise"` si usa Enterprise) y suba el archivo.
+4. Espere unos días y revise en App Check → Métricas que casi todas las solicitudes aparezcan como verificadas.
+5. Solo entonces active el **cumplimiento (enforcement)** para Authentication y Cloud Firestore. Si lo activa antes, las versiones antiguas de la app y las pruebas locales quedarán bloqueadas.
+
+Mientras `CLAVE_SITIO` esté vacía, la app funciona exactamente igual que antes.
 
 ## Puesta en marcha
 
@@ -107,7 +128,8 @@ Suba los archivos al repositorio y **aumente el número de `CACHE_NAME` en `sw.j
 ## Pendientes conocidos
 
 - Actualizar las coordenadas cuando el administrador edita una dirección desde el panel.
-- Limitar solicitudes masivas (por ejemplo con Firebase App Check), ahora que cualquiera puede pedir un servicio con solo una cuenta de Google o de correo.
+- Activar App Check (ver sección «App Check») y, más adelante, un límite real de solicitudes por usuario (requiere Cloud Functions).
+- Mostrar al cliente su orden de servicio y las fotos desde su cuenta.
 - Retirar el botón de datos de prueba del panel admin antes de operar con clientes reales.
 - Centralizar `ADMIN_EMAIL` en un solo archivo.
 - Agregar inicio de sesión con Facebook.

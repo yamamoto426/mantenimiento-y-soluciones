@@ -2,7 +2,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
-  getFirestore, doc, getDoc, collection, query, where, onSnapshot, addDoc, updateDoc, serverTimestamp
+  getFirestore, doc, getDoc, getDocs, setDoc, deleteDoc, collection, query, where, onSnapshot, addDoc, updateDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -14,8 +14,11 @@ const firebaseConfig = {
   appId: "1:93047669926:web:05b324b77904baa88e6067"
 };
 const app = initializeApp(firebaseConfig);
+try { await (await import("./appcheck.js")).activarAppCheck(app); } catch (e) { /* App Check opcional */ }
 const auth = getAuth(app);
 const db = getFirestore(app);
+// Funciones de Firestore que usa la orden de servicio (se carga solo cuando se abre)
+const FS = { doc, getDoc, getDocs, setDoc, deleteDoc, collection, serverTimestamp };
 const ADMIN_EMAIL = "luiscarlos0528@gmail.com";
 const CLAVE_INSTALADA = "ms_pwa_instalada";
 
@@ -373,6 +376,10 @@ function tarjetaOrden(s) {
   const mapa = s.direccion ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(Number.isFinite(s.lat) ? s.lat + "," + s.lng : s.direccion)}` : "";
   const acciones = n < 2 && n >= 0 ? `<button class="button-primary" data-act="iniciar" data-id="${esc(s.id)}">Iniciar trabajo</button>` : "";
   const fin = n >= 0 && n < 3 ? `<button class="button-ok" data-act="terminar" data-id="${esc(s.id)}">Marcar terminado</button>` : "";
+  const pista = n === 1 ? "👉 Siguiente: toque «Iniciar trabajo» y tome las 3 fotos del antes."
+    : n === 2 ? "👉 Siguiente: complete la orden de servicio, tome las 3 fotos del después y marque terminado."
+    : n === 3 ? "✔ Trabajo terminado. Puede ver o imprimir la orden de servicio." : "";
+  const botonOrden = s.contratistaId ? `<div class="order-actions"><button class="button-secondary button-os" data-act="orden" data-id="${esc(s.id)}">📋 Orden de servicio y fotos</button></div>` : "";
   return `<article class="request-card">
     <div class="request-top"><div><h3>${esc(s.tipo)}</h3><div class="request-meta">Pedido: ${fecha(s.creado)}${s.fechaPreferida ? " · Para el " + fechaISO(s.fechaPreferida) : ""}</div></div>${pill(s.estado, !!s.contratistaId)}</div>
     <p>${esc(s.descripcion)}</p>
@@ -380,18 +387,48 @@ function tarjetaOrden(s) {
     ${s.direccion ? `<div class="request-meta">📍 ${esc(s.direccion)} · <a href="${mapa}" target="_blank" rel="noopener noreferrer">Cómo llegar</a></div>` : ""}
     ${rol === "admin" ? `<div class="request-meta">Técnico: <strong>${esc(s.contratistaNombre || "Sin asignar")}</strong></div>` : ""}
     ${typeof s.calificacion === "number" ? `<div class="tec">Calificación: <span class="stars">${lleno(s.calificacion)}</span></div>` : ""}
+    ${pista ? `<p class="order-hint">${pista}</p>` : ""}
+    ${botonOrden}
     ${acciones || fin ? `<div class="order-actions">${acciones}${fin}</div>` : ""}</article>`;
 }
+let ayudaIniciada = false;
 function pintarOrdenes() {
   $("techPicker").hidden = rol !== "admin";
+  const ay = $("techHelp");
+  ay.hidden = rol !== "contratista";
+  if (!ayudaIniciada) { ay.open = !localStorage.getItem("ms_ayuda_panel"); ayudaIniciada = true; }
   const lista = ordenesVisibles();
   $("ordersMessage").textContent = lista.length ? "" : "No hay órdenes para mostrar.";
   $("ordersList").innerHTML = lista.map(tarjetaOrden).join("");
 }
+$("techHelpClose").addEventListener("click", () => { $("techHelp").open = false; try { localStorage.setItem("ms_ayuda_panel", "1"); } catch {} });
+
+// La orden de servicio se carga solo al abrirla: si el archivo faltara, el resto de la app sigue funcionando
+async function abrirOrden(s, boton) {
+  if (!s) return;
+  boton.disabled = true;
+  try {
+    const m = await import("./orden-servicio.js");
+    await m.abrirOrdenServicio({ fs: FS, db, user, rol, solicitud: s, alGuardar: num => registrar("edicion", s.id, `Orden de servicio ${num} guardada`) });
+  } catch (err) { console.error(err); alert("No se pudo abrir la orden de servicio (" + (err.code || err.message) + ")."); }
+  finally { boton.disabled = false; }
+}
+// Antes de terminar, avisa con amabilidad qué falta (no bloquea el trabajo)
+async function confirmarTerminar(s) {
+  try {
+    const m = await import("./orden-servicio.js");
+    const falta = await m.faltantesOrden({ fs: FS, db, solicitudId: s.id });
+    if (!falta.length) return true;
+    return confirm("Antes de terminar, aún falta:\n\n• " + falta.join("\n• ") + "\n\n¿Marcar como terminado de todos modos?");
+  } catch (err) { console.error(err); return true; }
+}
+
 $("ordersList").addEventListener("click", async e => {
   const b = e.target.closest("[data-act]");
   if (!b) return;
   const s = solicitudes.find(x => x.id === b.dataset.id);
+  if (b.dataset.act === "orden") { abrirOrden(s, b); return; }
+  if (b.dataset.act === "terminar" && s && !(await confirmarTerminar(s))) return;
   const nuevo = b.dataset.act === "iniciar" ? "en_proceso" : "completada";
   b.disabled = true;
   try {

@@ -19,6 +19,54 @@ service cloud.firestore {
     }
 
     // true si la escritura solo toca los campos indicados
+    // El técnico asignado a la solicitud (se consulta la solicitud padre)
+    function asignadoA(solicitudId) {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/solicitudes/$(solicitudId)).data.contratistaId == request.auth.uid;
+    }
+
+    // Orden de servicio: solo campos conocidos, con tipo y tamaño controlados
+    function ordenValida() {
+      let o = request.resource.data;
+      return o.keys().hasOnly(['numero', 'fecha', 'hora', 'prioridad', 'tipos', 'tipoOtro', 'fechaInicio', 'fechaFin',
+                               'diagnostico', 'repuestos', 'manoObra', 'cargosAdicionales', 'impuestoPct',
+                               'metodoPago', 'metodoPagoOtro', 'seguimiento', 'seguimientoDetalle',
+                               'firmaCliente', 'firmaTecnico', 'fechaFirmaCliente', 'fechaFirmaTecnico',
+                               'tecnicoId', 'actualizado'])
+        && o.numero is string && o.numero.size() <= 40
+        && o.fecha is string && o.fecha.size() <= 10
+        && o.hora is string && o.hora.size() <= 5
+        && o.prioridad in ['baja', 'normal', 'urgente']
+        && o.tipos is list && o.tipos.size() <= 6
+        && o.tipoOtro is string && o.tipoOtro.size() <= 60
+        && o.fechaInicio is string && o.fechaInicio.size() <= 10
+        && o.fechaFin is string && o.fechaFin.size() <= 10
+        && o.diagnostico is string && o.diagnostico.size() <= 3000
+        && o.repuestos is list && o.repuestos.size() <= 10
+        && o.manoObra is list && o.manoObra.size() <= 6
+        && o.cargosAdicionales is number && o.cargosAdicionales >= 0
+        && o.impuestoPct is number && o.impuestoPct >= 0 && o.impuestoPct <= 100
+        && o.metodoPago in ['', 'efectivo', 'transferencia', 'tarjeta', 'cheque', 'factura', 'otro']
+        && o.metodoPagoOtro is string && o.metodoPagoOtro.size() <= 60
+        && o.seguimiento is bool
+        && o.seguimientoDetalle is string && o.seguimientoDetalle.size() <= 600
+        && o.firmaCliente is string && o.firmaCliente.size() <= 60000
+        && o.firmaTecnico is string && o.firmaTecnico.size() <= 60000
+        && o.fechaFirmaCliente is string && o.fechaFirmaCliente.size() <= 10
+        && o.fechaFirmaTecnico is string && o.fechaFirmaTecnico.size() <= 10
+        && o.tecnicoId is string;
+    }
+
+    // Foto: JPEG en base64 de hasta 300000 caracteres, en uno de los 6 espacios fijos
+    function fotoValida(fotoId) {
+      let f = request.resource.data;
+      return f.keys().hasOnly(['dato', 'momento', 'slot', 'creado', 'subidoPor'])
+        && f.dato is string && f.dato.size() <= 300000
+        && f.dato[0:23] == 'data:image/jpeg;base64,'
+        && f.momento == (fotoId[0:5] == 'antes' ? 'antes' : 'despues')
+        && f.subidoPor == request.auth.uid;
+    }
+
     function soloCambia(campos) {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos);
     }
@@ -101,6 +149,32 @@ service cloud.firestore {
         );
 
       allow delete: if isAdmin();
+
+      // Orden de servicio: la ve y la llena el técnico asignado (y el administrador)
+      match /orden/{ordenId} {
+        allow read: if isAdmin() || asignadoA(id);
+        allow create, update: if isAdmin() || (
+          asignadoA(id) &&
+          ordenId == 'principal' &&
+          ordenValida() &&
+          request.resource.data.tecnicoId == request.auth.uid
+        );
+        allow delete: if isAdmin();
+      }
+
+      // Fotos del antes y del después (3 + 3)
+      match /fotos/{fotoId} {
+        allow read: if isAdmin() || asignadoA(id);
+        allow create, update: if isAdmin() || (
+          asignadoA(id) &&
+          fotoId in ['antes1', 'antes2', 'antes3', 'despues1', 'despues2', 'despues3'] &&
+          fotoValida(fotoId)
+        );
+        allow delete: if isAdmin() || (
+          asignadoA(id) &&
+          fotoId in ['antes1', 'antes2', 'antes3', 'despues1', 'despues2', 'despues3']
+        );
+      }
     }
 
     match /registro/{id} {

@@ -821,6 +821,7 @@
 
     const { GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } = FA;
     const app = initializeApp(firebaseConfig);
+    try { await (await import("./appcheck.js")).activarAppCheck(app); } catch (e) { /* App Check opcional */ }
     const auth = FA.getAuth(app);
     const db = getFirestore(app);
     const $ = id => document.getElementById(id);

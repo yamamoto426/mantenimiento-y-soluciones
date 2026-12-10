@@ -119,8 +119,17 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    try { await (await import("./appcheck.js")).activarAppCheck(app); } catch (e) { /* App Check opcional */ }
     const auth = getAuth(app);
     const db = getFirestore(app);
+
+    // Las fotos y la orden de servicio viven en subcolecciones: hay que borrarlas aparte (privacidad del cliente)
+    async function limpiarOrden(id) {
+      for (const sub of ["fotos", "orden"]) {
+        const snap = await getDocs(collection(db, "solicitudes", id, sub));
+        for (const d of snap.docs) await deleteDoc(d.ref);
+      }
+    }
     const ADMIN_EMAIL = "luiscarlos0528@gmail.com";
 
     const $ = id => document.getElementById(id);
@@ -408,6 +417,7 @@
         div.querySelector(".btn-eliminar").onclick = async () => {
           if (!confirm("¿Eliminar esta solicitud de " + (s.clienteNombre || "cliente") + "? No se puede deshacer.")) return;
           try {
+            await limpiarOrden(s.id);
             await deleteDoc(doc(db, "solicitudes", s.id));
             aviso("Solicitud eliminada");
             registrar("eliminada", s.id, `${s.tipo} de ${s.clienteNombre || "cliente"} eliminada`);
